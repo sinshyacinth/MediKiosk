@@ -1,0 +1,77 @@
+{
+  "patient": {
+    "age": null,
+    "height_cm": null,
+    "weight_kg": null
+  },
+
+  "session": {
+    "language": "",
+    "input_sources": [
+      "voice",
+      "ocr",
+      "text"
+    ]
+  },
+
+  "chief_complaint": {
+    "description": "",
+    "duration": "",
+    "severity": null
+  },
+
+  "symptoms": [
+    {
+      "name": "",
+      "duration": "",
+      "severity": null,
+      "status": ""
+    }
+  ],
+
+  "medical_history": {
+    "conditions": [],
+    "previous_surgeries": [],
+    "previous_hospitalizations": []
+  },
+
+  "medications": [
+    {
+      "name": "",
+      "dosage": "",
+      "frequency": "",
+      "source": ""
+    }
+  ],
+
+  "allergies": [
+    {
+      "substance": "",
+      "reaction": "",
+      "source": ""
+    }
+  ],
+
+  "family_history": [],
+
+  "lifestyle": {
+    "smoking": null,
+    "alcohol": null,
+    "occupation": ""
+  },
+
+  "ocr_information": {
+    "documents_processed": [],
+    "extracted_text": ""
+  },
+
+  "complaint_specific_details": {},
+
+  "missing_information": [],
+
+  "additional_information": "",
+
+  "conversation_summary": "",
+
+  "safety_flags": []
+}

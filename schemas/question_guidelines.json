@@ -1,0 +1,114 @@
+{
+    "fever": {
+        "topics": [
+            "temperature",
+            "duration",
+            "fever_pattern",
+            "chills",
+            "sweating",
+            "body_ache",
+            "headache",
+            "cough",
+            "breathing_difficulty",
+            "vomiting",
+            "diarrhea",
+            "recent_travel",
+            "sick_contacts"
+        ]
+    },
+
+    "cough": {
+        "topics": [
+            "duration",
+            "cough_type",
+            "sputum",
+            "sputum_color",
+            "blood_in_sputum",
+            "breathing_difficulty",
+            "chest_pain",
+            "wheezing",
+            "smoking",
+            "known_respiratory_conditions"
+        ]
+    },
+
+    "abdominal_pain": {
+        "topics": [
+            "location",
+            "duration",
+            "severity",
+            "pain_character",
+            "pain_pattern",
+            "vomiting",
+            "diarrhea",
+            "constipation",
+            "urinary_symptoms",
+            "blood_in_stool",
+            "food_relation"
+        ]
+    },
+
+    "headache": {
+        "topics": [
+            "duration",
+            "location",
+            "severity",
+            "onset",
+            "pain_character",
+            "frequency",
+            "nausea",
+            "vomiting",
+            "vision_changes",
+            "light_sensitivity",
+            "sound_sensitivity"
+        ]
+    },
+
+    "chest_pain": {
+        "topics": [
+            "duration",
+            "location",
+            "severity",
+            "onset",
+            "pain_character",
+            "radiation",
+            "breathing_difficulty",
+            "sweating",
+            "palpitations",
+            "dizziness",
+            "previous_cardiac_history"
+        ]
+    },
+
+    "asthma": {
+        "topics": [
+            "duration_of_condition",
+            "breathing_difficulty",
+            "wheezing",
+            "cough",
+            "known_triggers",
+            "night_symptoms",
+            "exercise_symptoms",
+            "attack_frequency",
+            "previous_hospitalization",
+            "inhaler_use",
+            "current_medications"
+        ]
+    },
+
+    "pcod_pcos": {
+        "topics": [
+            "duration_of_condition",
+            "menstrual_regularity",
+            "cycle_length",
+            "missed_periods",
+            "abnormal_bleeding",
+            "pelvic_pain",
+            "acne",
+            "excess_hair_growth",
+            "weight_changes",
+            "previous_diagnosis",
+            "current_medications"
+        ]
+    }
+}
