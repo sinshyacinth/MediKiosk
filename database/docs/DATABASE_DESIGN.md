@@ -836,3 +836,196 @@ in the patients table.
 - Older summaries must not be overwritten.
 - AI metadata must be preserved.
 - `generated_at` uses TIMESTAMPTZ.
+---
+
+# PostgreSQL Data Types
+
+## users
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| username | VARCHAR(100) |
+| phone | VARCHAR(20) |
+| email | VARCHAR(255) |
+| password_hash | TEXT |
+| role | VARCHAR(30) |
+| account_status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+| last_login | TIMESTAMPTZ |
+
+## patients
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| name | VARCHAR(150) |
+| date_of_birth | DATE |
+| gender | VARCHAR(30) |
+| phone | VARCHAR(20) |
+| email | VARCHAR(255) |
+| address | TEXT |
+| blood_group | VARCHAR(5) |
+| height_cm | NUMERIC(5,2) |
+| weight_kg | NUMERIC(5,2) |
+| abha_id | VARCHAR(14) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## consent_records
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| patient_id | UUID |
+| history_session_id | UUID |
+| consent_given | BOOLEAN |
+| consent_version | VARCHAR(50) |
+| consent_timestamp | TIMESTAMPTZ |
+| voice_consent | BOOLEAN |
+| document_consent | BOOLEAN |
+| ai_processing_consent | BOOLEAN |
+| hospital_sharing_consent | BOOLEAN |
+| abdm_sharing_consent | BOOLEAN |
+
+## history_sessions
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| patient_id | UUID |
+| language | VARCHAR(10) |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## clinical_history
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| history_session_id | UUID |
+| clinical_data | JSONB |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## questions
+
+| Column | PostgreSQL Type |
+|---|---|
+| question_id | UUID |
+| question_text | TEXT |
+| category | VARCHAR(100) |
+| question_type | VARCHAR(30) |
+| language | VARCHAR(10) |
+| options | JSONB |
+| required | BOOLEAN |
+| sequence | INTEGER |
+| is_active | BOOLEAN |
+
+## session_questions
+
+| Column | PostgreSQL Type |
+|---|---|
+| session_question_id | UUID |
+| history_session_id | UUID |
+| question_id | UUID |
+| question_text | TEXT |
+| information_needed | TEXT |
+| question_type | VARCHAR(30) |
+| language | VARCHAR(10) |
+| required | BOOLEAN |
+| options | JSONB |
+| source | VARCHAR(20) |
+| display_order | INTEGER |
+| created_at | TIMESTAMPTZ |
+
+## answers
+
+| Column | PostgreSQL Type |
+|---|---|
+| answer_id | UUID |
+| history_session_id | UUID |
+| session_question_id | UUID |
+| answer | TEXT |
+| answer_type | VARCHAR(30) |
+| selected_option_ids | JSONB |
+| input_mode | VARCHAR(20) |
+| answered_at | TIMESTAMPTZ |
+
+## documents
+
+| Column | PostgreSQL Type |
+|---|---|
+| document_id | UUID |
+| patient_id | UUID |
+| history_session_id | UUID |
+| filename | VARCHAR(255) |
+| document_type | VARCHAR(50) |
+| file_type | VARCHAR(100) |
+| file_size | BIGINT |
+| storage_path | TEXT |
+| status | VARCHAR(30) |
+| page_count | INTEGER |
+| uploaded_at | TIMESTAMPTZ |
+| ocr_completed_at | TIMESTAMPTZ |
+| error_message | TEXT |
+
+## ocr_results
+
+| Column | PostgreSQL Type |
+|---|---|
+| id | UUID |
+| document_id | UUID |
+| raw_ocr_text | TEXT |
+| language | VARCHAR(10) |
+| page_count | INTEGER |
+| created_at | TIMESTAMPTZ |
+
+## ai_extractions
+
+| Column | PostgreSQL Type |
+|---|---|
+| extraction_id | UUID |
+| history_session_id | UUID |
+| document_id | UUID |
+| extracted_data | JSONB |
+| source | VARCHAR(30) |
+| input_type | VARCHAR(30) |
+| model_name | VARCHAR(100) |
+| model_version | VARCHAR(100) |
+| prompt_version | VARCHAR(100) |
+| component | VARCHAR(50) |
+| language | VARCHAR(10) |
+| generated_at | TIMESTAMPTZ |
+
+## patient_corrections
+
+| Column | PostgreSQL Type |
+|---|---|
+| correction_id | UUID |
+| history_session_id | UUID |
+| ai_extraction_id | UUID |
+| field_path | TEXT |
+| original_value | JSONB |
+| corrected_value | JSONB |
+| corrected_at | TIMESTAMPTZ |
+
+## clinical_summaries
+
+| Column | PostgreSQL Type |
+|---|---|
+| summary_id | UUID |
+| history_session_id | UUID |
+| summary_data | JSONB |
+| red_flags | JSONB |
+| severity | VARCHAR(30) |
+| version | INTEGER |
+| model_name | VARCHAR(100) |
+| model_version | VARCHAR(100) |
+| prompt_version | VARCHAR(100) |
+| component | VARCHAR(50) |
+| language | VARCHAR(10) |
+| generated_at | TIMESTAMPTZ |
