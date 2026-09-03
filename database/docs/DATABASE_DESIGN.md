@@ -1029,3 +1029,308 @@ in the patients table.
 | component | VARCHAR(50) |
 | language | VARCHAR(10) |
 | generated_at | TIMESTAMPTZ |
+---
+
+# Database Constraints
+
+## Primary Keys
+
+The following columns are primary keys:
+
+- users.id
+- patients.id
+- consent_records.id
+- history_sessions.id
+- clinical_history.id
+- questions.question_id
+- session_questions.session_question_id
+- answers.answer_id
+- documents.document_id
+- ocr_results.id
+- ai_extractions.extraction_id
+- patient_corrections.correction_id
+- clinical_summaries.summary_id
+
+All primary keys use UUID.
+
+---
+
+## Foreign Keys
+
+### patients
+
+- patients.user_id → users.id
+
+### consent_records
+
+- consent_records.patient_id → patients.id
+- consent_records.history_session_id → history_sessions.id
+
+### history_sessions
+
+- history_sessions.patient_id → patients.id
+
+### clinical_history
+
+- clinical_history.history_session_id → history_sessions.id
+
+### session_questions
+
+- session_questions.history_session_id → history_sessions.id
+- session_questions.question_id → questions.question_id
+
+### answers
+
+- answers.history_session_id → history_sessions.id
+- answers.session_question_id → session_questions.session_question_id
+
+### documents
+
+- documents.patient_id → patients.id
+- documents.history_session_id → history_sessions.id
+
+### ocr_results
+
+- ocr_results.document_id → documents.document_id
+
+### ai_extractions
+
+- ai_extractions.history_session_id → history_sessions.id
+- ai_extractions.document_id → documents.document_id
+
+### patient_corrections
+
+- patient_corrections.history_session_id → history_sessions.id
+- patient_corrections.ai_extraction_id → ai_extractions.extraction_id
+
+### clinical_summaries
+
+- clinical_summaries.history_session_id → history_sessions.id
+
+---
+
+## NOT NULL Constraints
+
+Required fields include:
+
+### users
+
+- id
+- password_hash
+- role
+- account_status
+- created_at
+- updated_at
+
+At least one login identifier (username, phone, or email) must be
+provided by the application.
+
+### patients
+
+- id
+- user_id
+- name
+- date_of_birth
+- gender
+- created_at
+- updated_at
+
+### history_sessions
+
+- id
+- patient_id
+- language
+- status
+- created_at
+- updated_at
+
+### clinical_history
+
+- id
+- history_session_id
+- clinical_data
+- created_at
+- updated_at
+
+### questions
+
+- question_id
+- question_text
+- question_type
+- language
+- required
+- is_active
+
+### session_questions
+
+- session_question_id
+- history_session_id
+- question_text
+- question_type
+- language
+- required
+- source
+- display_order
+- created_at
+
+### answers
+
+- answer_id
+- history_session_id
+- session_question_id
+- answered_at
+
+### documents
+
+- document_id
+- patient_id
+- history_session_id
+- filename
+- file_type
+- file_size
+- status
+- uploaded_at
+
+### ocr_results
+
+- id
+- document_id
+- raw_ocr_text
+- created_at
+
+### ai_extractions
+
+- extraction_id
+- history_session_id
+- extracted_data
+- model_name
+- model_version
+- generated_at
+
+### patient_corrections
+
+- correction_id
+- history_session_id
+- field_path
+- original_value
+- corrected_value
+- corrected_at
+
+### clinical_summaries
+
+- summary_id
+- history_session_id
+- summary_data
+- version
+- generated_at
+
+---
+
+## UNIQUE Constraints
+
+The following values should be unique:
+
+- users.username
+- users.phone
+- users.email
+- patients.user_id
+- patients.abha_id
+- clinical_history.history_session_id
+
+Summary versions must be unique within a history session:
+
+- clinical_summaries(history_session_id, version)
+
+---
+
+## CHECK Constraints
+
+### patients.gender
+
+Allowed values:
+
+- Male
+- Female
+- Other
+- Prefer not to say
+
+### patients.blood_group
+
+Allowed values:
+
+- A+
+- A-
+- B+
+- B-
+- AB+
+- AB-
+- O+
+- O-
+
+### patients.height_cm
+
+Must be greater than 0 when provided.
+
+### patients.weight_kg
+
+Must be greater than 0 when provided.
+
+### patients.abha_id
+
+Must contain exactly 14 digits when provided.
+
+### users.role
+
+Prototype roles:
+
+- patient
+- clinician
+- admin
+
+### users.account_status
+
+Prototype statuses:
+
+- active
+- inactive
+- suspended
+
+### session_questions.source
+
+Allowed values:
+
+- static
+- ai
+
+### answers.input_mode
+
+Allowed values:
+
+- touch
+- text
+- voice
+
+### documents.status
+
+Allowed values:
+
+- UPLOADING
+- UPLOADED
+- PROCESSING_OCR
+- OCR_COMPLETED
+- OCR_FAILED
+
+---
+
+## Deletion Rules
+
+Medical data must not be silently deleted through cascading deletes.
+
+Foreign keys involving medical records should use restrictive
+deletion behavior by default.
+
+Historical session data, consent records, OCR results, AI extractions,
+corrections, and clinical summaries must be preserved.
+
+If a reusable question is deleted, an existing session question should
+remain available for historical purposes.
