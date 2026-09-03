@@ -490,3 +490,349 @@ users
 questions
   └── session_questions
         └── answers
+---
+
+# Table Column Definitions
+
+## 1. users
+
+The users table stores authentication and account information.
+
+| Column | Purpose |
+|---|---|
+| id | Unique identifier for the user |
+| username | User ID/username used for account identification |
+| phone | Mobile number associated with the account |
+| email | Email address associated with the account |
+| password_hash | Securely hashed password |
+| role | Type of account, such as patient or clinician |
+| account_status | Current status of the account |
+| created_at | Time when the account was created |
+| updated_at | Time when the account was last updated |
+| last_login | Time of the user's most recent successful login |
+
+### users column rules
+
+- `id` will be the primary key.
+- `id` will use UUID.
+- `username` will be unique when provided.
+- `phone` will be unique when provided.
+- `email` will be unique when provided.
+- `password_hash` must contain only the password hash, never the plaintext password.
+- `role` identifies the type of application user.
+- `account_status` identifies whether the account is active or otherwise restricted.
+- `created_at` and `updated_at` will use PostgreSQL TIMESTAMPTZ.
+- `last_login` will use PostgreSQL TIMESTAMPTZ and may be NULL before the first successful login.
+
+### Authentication principle
+
+The users table is responsible for authentication/account information.
+
+Patient medical and demographic information will be stored separately
+in the patients table.
+---
+
+## 2. patients
+
+| Column | Purpose |
+|---|---|
+| id | Unique patient identifier |
+| user_id | Links patient to users table |
+| name | Patient full name |
+| date_of_birth | Patient date of birth |
+| gender | Patient gender |
+| phone | Patient contact phone |
+| email | Patient contact email |
+| address | Patient address |
+| blood_group | Patient blood group |
+| height_cm | Height in centimeters |
+| weight_kg | Weight in kilograms |
+| abha_id | ABHA identifier |
+| created_at | Patient profile creation time |
+| updated_at | Patient profile last update time |
+
+### patients column rules
+
+- `id` is the primary key and uses UUID.
+- `user_id` references `users.id`.
+- `user_id` is unique for patient profiles.
+- `name` is required.
+- `date_of_birth` is required.
+- `gender` is required.
+- `phone` and `email` store patient contact information.
+- `address` may be NULL.
+- `blood_group` may be NULL.
+- `height_cm` and `weight_kg` must be positive when provided.
+- `abha_id` must contain a valid 14-digit ABHA identifier when provided.
+- `abha_id` should be unique.
+- `created_at` and `updated_at` use PostgreSQL TIMESTAMPTZ.
+- Age is calculated from `date_of_birth` and is not stored.
+---
+
+## 3. consent_records
+
+| Column | Purpose |
+|---|---|
+| id | Unique consent record identifier |
+| patient_id | Patient giving consent |
+| history_session_id | Optional session associated with consent |
+| consent_given | Overall consent status |
+| consent_version | Version of consent agreement |
+| consent_timestamp | Time consent was given |
+| voice_consent | Consent for voice processing |
+| document_consent | Consent for document processing |
+| ai_processing_consent | Consent for AI processing |
+| hospital_sharing_consent | Consent for hospital sharing |
+| abdm_sharing_consent | Consent for ABDM sharing |
+
+### Rules
+
+- `id` is UUID primary key.
+- `patient_id` references `patients.id`.
+- `history_session_id` references `history_sessions.id` when applicable.
+- Consent history must be preserved.
+- Consent timestamps use TIMESTAMPTZ.
+---
+
+## 4. history_sessions
+
+| Column | Purpose |
+|---|---|
+| id | Unique history session identifier |
+| patient_id | Patient owning the session |
+| language | Language used during the session |
+| status | Current session status |
+| created_at | Session creation time |
+| updated_at | Session update time |
+
+### Rules
+
+- `id` is UUID primary key.
+- `patient_id` references `patients.id`.
+- One patient can have many sessions.
+- `language` stores the session language.
+- `status` stores the current session state.
+- Timestamps use TIMESTAMPTZ.
+---
+
+## 5. clinical_history
+
+| Column | Purpose |
+|---|---|
+| id | Unique clinical history identifier |
+| history_session_id | Session associated with the clinical history |
+| clinical_data | Accumulated clinical information |
+| created_at | Creation time |
+| updated_at | Last update time |
+
+### Rules
+
+- `id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `history_session_id` is unique.
+- `clinical_data` uses PostgreSQL JSONB.
+- Flexible clinical information is stored inside `clinical_data`.
+- Timestamps use TIMESTAMPTZ.
+---
+
+## 6. questions
+
+| Column | Purpose |
+|---|---|
+| question_id | Unique reusable question identifier |
+| question_text | Question text |
+| category | Question category |
+| question_type | Type of question |
+| language | Question language |
+| options | Available options |
+| required | Whether answer is required |
+| sequence | Default question order |
+| is_active | Whether question is currently active |
+
+### Rules
+
+- `question_id` is UUID primary key.
+- `options` uses JSONB.
+- `question_type` supports text, single_choice, multiple_choice,
+  yes_no, number, date, scale, and voice.
+- `is_active` controls whether the reusable question is available.
+---
+
+## 7. session_questions
+
+| Column | Purpose |
+|---|---|
+| session_question_id | Unique presented-question identifier |
+| history_session_id | Session containing the question |
+| question_id | Optional reusable question reference |
+| question_text | Actual question presented |
+| information_needed | Information the question is trying to collect |
+| question_type | Question type |
+| language | Question language |
+| required | Whether answer is required |
+| options | Question options |
+| source | Static or AI-generated |
+| display_order | Order presented in session |
+| created_at | Creation time |
+
+### Rules
+
+- `session_question_id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `question_id` references `questions.question_id` and may be NULL.
+- AI-generated questions may have no reusable question record.
+- `options` uses JSONB.
+- `source` identifies static or AI-generated questions.
+- Every actual question presented to a patient receives a UUID.
+---
+
+## 8. answers
+
+| Column | Purpose |
+|---|---|
+| answer_id | Unique answer identifier |
+| history_session_id | Session containing the answer |
+| session_question_id | Question being answered |
+| answer | Patient response |
+| answer_type | Type of stored answer |
+| selected_option_ids | Selected choice IDs |
+| input_mode | Touch, text, or voice |
+| answered_at | Time answer was provided |
+
+### Rules
+
+- `answer_id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `session_question_id` references `session_questions.session_question_id`.
+- `answer` uses TEXT.
+- `selected_option_ids` uses JSONB.
+- `input_mode` supports touch, text, and voice.
+- Answer history should be preserved.
+---
+
+## 9. documents
+
+| Column | Purpose |
+|---|---|
+| document_id | Unique document identifier |
+| patient_id | Patient owning the document |
+| history_session_id | Session associated with document |
+| filename | Original filename |
+| document_type | Medical document category |
+| file_type | File/MIME type |
+| file_size | File size |
+| storage_path | Location of stored file |
+| status | Document/OCR processing status |
+| page_count | Number of pages |
+| uploaded_at | Upload time |
+| ocr_completed_at | OCR completion time |
+| error_message | Processing error information |
+
+### Rules
+
+- `document_id` is UUID primary key.
+- `patient_id` references `patients.id`.
+- `history_session_id` references `history_sessions.id`.
+- Actual binary files are stored outside PostgreSQL.
+- PostgreSQL stores metadata and storage path.
+- File size uses an integer/bigint-compatible type.
+---
+
+## 10. ocr_results
+
+| Column | Purpose |
+|---|---|
+| id | Unique OCR result identifier |
+| document_id | Document processed by OCR |
+| raw_ocr_text | Original OCR output |
+| language | OCR language |
+| page_count | Number of processed pages |
+| created_at | OCR result creation time |
+
+### Rules
+
+- `id` is UUID primary key.
+- `document_id` references `documents.document_id`.
+- Original OCR output must be preserved.
+- `raw_ocr_text` must not be silently overwritten.
+- Timestamps use TIMESTAMPTZ.
+---
+
+## 11. ai_extractions
+
+| Column | Purpose |
+|---|---|
+| extraction_id | Unique AI extraction identifier |
+| history_session_id | Related history session |
+| document_id | Optional source document |
+| extracted_data | Structured AI extraction |
+| source | Source of extracted information |
+| input_type | Type of AI input |
+| model_name | AI model name |
+| model_version | AI model version |
+| prompt_version | Prompt version |
+| component | AI component |
+| language | Processing language |
+| generated_at | Extraction generation time |
+
+### Rules
+
+- `extraction_id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `document_id` references `documents.document_id` and may be NULL.
+- `extracted_data` uses JSONB.
+- Original AI extraction must be preserved.
+- AI metadata must be preserved.
+---
+
+## 12. patient_corrections
+
+| Column | Purpose |
+|---|---|
+| correction_id | Unique correction identifier |
+| history_session_id | Related history session |
+| ai_extraction_id | AI extraction being corrected |
+| field_path | Location of corrected field |
+| original_value | Original AI value |
+| corrected_value | Patient-corrected value |
+| corrected_at | Correction time |
+
+### Rules
+
+- `correction_id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `ai_extraction_id` references `ai_extractions.extraction_id`.
+- Original AI values must be preserved.
+- Corrected values must be stored separately.
+- `original_value` and `corrected_value` use JSONB.
+- `field_path` identifies the corrected clinical field.
+---
+
+## 13. clinical_summaries
+
+| Column | Purpose |
+|---|---|
+| summary_id | Unique summary identifier |
+| history_session_id | Session associated with summary |
+| summary_data | Structured clinical summary |
+| red_flags | Safety/red-flag information |
+| severity | Overall severity information |
+| version | Summary version number |
+| model_name | AI model name |
+| model_version | AI model version |
+| prompt_version | Prompt version |
+| component | AI component |
+| language | Summary language |
+| generated_at | Summary generation time |
+
+### Rules
+
+- `summary_id` is UUID primary key.
+- `history_session_id` references `history_sessions.id`.
+- `summary_data` uses JSONB.
+- `red_flags` uses JSONB.
+- Multiple versions must be preserved.
+- A regenerated summary creates a new version.
+- Older summaries must not be overwritten.
+- AI metadata must be preserved.
+- `generated_at` uses TIMESTAMPTZ.
