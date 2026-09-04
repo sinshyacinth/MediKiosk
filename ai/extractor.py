@@ -121,6 +121,7 @@ The patient is communicating in:
 Your job is to extract ONLY information
 explicitly provided by the patient.
 
+
 IMPORTANT RULES:
 
 - Do NOT diagnose the patient.
@@ -134,6 +135,18 @@ IMPORTANT RULES:
 - Preserve medically relevant details accurately.
 - Follow the provided clinical JSON structure.
 - Return ONLY valid JSON.
+
+- Do NOT extract or infer age or gender for the clinical interview.
+- Age and gender are managed separately by the patient profile/database.
+- Do NOT calculate BMI.
+- Extract height in centimeters when available.
+- Extract weight in kilograms when available.
+- For temperature, extract the numeric value into temperature_value.
+- Extract the reported temperature unit into temperature_unit.
+- Supported temperature units are Fahrenheit (F) and Celsius (C).
+- Do NOT convert temperature to Celsius yourself.
+- Do NOT calculate temperature_c yourself.
+- If the temperature unit is not explicitly stated, keep temperature_value and temperature_unit as null rather than assuming a unit.
 
 The existing clinical information is provided
 only as context.

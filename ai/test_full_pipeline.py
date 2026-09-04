@@ -7,6 +7,7 @@ def main():
     print("MEDIKIOSK FULL AI PIPELINE TEST")
     print("=" * 60)
 
+    # Initialize MediKiosk Clinical AI
     ai = MediKioskClinicalAI()
 
     language = "Hinglish"
@@ -26,46 +27,61 @@ def main():
 
     print("\nProcessing...\n")
 
+    # Process the patient's first response
     result = ai.process_answer(
         patient_response,
         language
     )
 
-
     # ------------------------------------------------
     # ADAPTIVE QUESTIONING LOOP
     # ------------------------------------------------
 
-    while result["status"] == "continue":
+    while result.get("status") == "continue":
 
         print("\n" + "=" * 60)
         print("CURRENT CLINICAL DATA")
         print("=" * 60)
 
-        print(result["clinical_data"])
-
+        print(result.get("clinical_data", {}))
 
         print("\n" + "=" * 60)
         print("NEXT QUESTION")
         print("=" * 60)
 
-        print(result["next_question"])
+        # next_question may be a structured dictionary
+        # returned by QuestionEngine
+        next_question = result.get("next_question")
 
+        if isinstance(next_question, dict):
+            question_text = next_question.get(
+                "question",
+                "No question generated."
+            )
+        else:
+            question_text = str(next_question)
 
-        # Get patient's answer
+        print(question_text)
 
-        answer = input(
-            "\nPatient's answer: "
-        )
+        # ------------------------------------------------
+        # GET PATIENT'S ANSWER
+        # ------------------------------------------------
 
+        answer = input("\nPatient's answer: ").strip()
 
-        # Send answer back to AI
+        # Prevent empty responses from being submitted
+        if not answer:
+            print("\nPlease provide an answer.")
+            continue
+
+        # ------------------------------------------------
+        # SEND ANSWER BACK TO AI
+        # ------------------------------------------------
 
         result = ai.process_answer(
             answer,
             language
         )
-
 
     # ------------------------------------------------
     # INTERVIEW COMPLETE
@@ -76,9 +92,7 @@ def main():
     print("=" * 60)
 
     print("\nFinal Clinical Data:")
-
-    print(result["clinical_data"])
-
+    print(result.get("clinical_data", {}))
 
     # ------------------------------------------------
     # SAFETY + SUMMARY
@@ -88,19 +102,25 @@ def main():
 
     final_result = ai.complete_interview()
 
+    # ------------------------------------------------
+    # SAFETY ASSESSMENT
+    # ------------------------------------------------
 
     print("=" * 60)
     print("SAFETY")
     print("=" * 60)
 
-    print(final_result["safety"])
+    print(final_result.get("safety", "No safety assessment available."))
 
+    # ------------------------------------------------
+    # CLINICAL SUMMARY
+    # ------------------------------------------------
 
     print("\n" + "=" * 60)
     print("CLINICAL SUMMARY")
     print("=" * 60)
 
-    print(final_result["summary"])
+    print(final_result.get("summary", "No clinical summary available."))
 
 
 if __name__ == "__main__":

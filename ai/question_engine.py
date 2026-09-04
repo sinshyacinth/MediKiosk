@@ -1,7 +1,10 @@
 from google import genai
+
 from dotenv import load_dotenv
+
 import os
 import json
+
 from pathlib import Path
 
 
@@ -27,6 +30,16 @@ with open(
 
 
 # --------------------------------------------------
+# GENERAL REQUIRED INTERVIEW TOPICS
+# --------------------------------------------------
+
+GENERAL_TOPICS = [
+    "height",
+    "weight"
+]
+
+
+# --------------------------------------------------
 # QUESTION ENGINE
 # --------------------------------------------------
 
@@ -44,71 +57,43 @@ class QuestionEngine:
 
     def get_relevant_topics(self, clinical_data):
 
-        # Safety check
         if not isinstance(clinical_data, dict):
-            return []
+            return GENERAL_TOPICS.copy()
+
+        relevant_topics = []
+
+        # --------------------------------------------------
+        # GET CHIEF COMPLAINT
+        # --------------------------------------------------
 
         chief_complaint = clinical_data.get(
             "chief_complaint",
             {}
         )
 
-        # --------------------------------------------------
-        # Handle dictionary format
-        # --------------------------------------------------
-
         if isinstance(chief_complaint, dict):
-
-            category = chief_complaint.get(
-                "category",
-                ""
-            )
 
             description = chief_complaint.get(
                 "description",
                 ""
             )
 
-        # --------------------------------------------------
-        # Handle old string format
-        # --------------------------------------------------
-
         elif isinstance(chief_complaint, str):
 
-            category = ""
             description = chief_complaint
 
         else:
 
-            category = ""
             description = ""
-
-        # Make sure values are strings
-        if not isinstance(category, str):
-            category = ""
 
         if not isinstance(description, str):
             description = ""
 
-        # --------------------------------------------------
-        # Try standardized category first
-        # --------------------------------------------------
-
-        category = category.lower().strip()
-
-        if category:
-
-            if category in QUESTION_GUIDELINES:
-
-                return QUESTION_GUIDELINES[
-                    category
-                ].get("topics", [])
-
-        # --------------------------------------------------
-        # Fallback using complaint description
-        # --------------------------------------------------
-
         complaint_text = description.lower().strip()
+
+        # --------------------------------------------------
+        # MATCH COMPLAINT TO QUESTION GUIDELINES
+        # --------------------------------------------------
 
         if complaint_text:
 
@@ -119,17 +104,160 @@ class QuestionEngine:
                     " "
                 ).lower()
 
-                # IMPORTANT:
-                # This check must be INSIDE the loop.
                 if condition_name in complaint_text:
 
-                    return data.get("topics", [])
+                    topics = data.get(
+                        "topics",
+                        []
+                    )
+
+                    if isinstance(topics, list):
+                        relevant_topics.extend(topics)
+
+                    break
 
         # --------------------------------------------------
-        # No matching complaint found
+        # ALWAYS INCLUDE HEIGHT + WEIGHT
         # --------------------------------------------------
 
-        return []
+        for topic in GENERAL_TOPICS:
+
+            if topic not in relevant_topics:
+                relevant_topics.append(topic)
+
+        # --------------------------------------------------
+        # REMOVE DUPLICATES
+        # --------------------------------------------------
+
+        return list(dict.fromkeys(relevant_topics))
+
+    # --------------------------------------------------
+    # CHECK WHETHER TOPIC IS ALREADY COLLECTED
+    # --------------------------------------------------
+
+    def is_topic_collected(
+        self,
+        topic,
+        clinical_data
+    ):
+
+        if not isinstance(clinical_data, dict):
+            return False
+
+        vitals = clinical_data.get(
+            "vitals",
+            {}
+        )
+
+        if not isinstance(vitals, dict):
+            vitals = {}
+
+        # --------------------------------------------------
+        # HEIGHT
+        # --------------------------------------------------
+
+        if topic == "height":
+
+            return vitals.get(
+                "height_cm"
+            ) is not None
+
+        # --------------------------------------------------
+        # WEIGHT
+        # --------------------------------------------------
+
+        if topic == "weight":
+
+            return vitals.get(
+                "weight_kg"
+            ) is not None
+
+        # --------------------------------------------------
+        # TEMPERATURE
+        # --------------------------------------------------
+
+        if topic == "temperature":
+
+            return (
+                vitals.get("temperature_value") is not None
+                or vitals.get("temperature_c") is not None
+            )
+
+        # --------------------------------------------------
+        # CHIEF COMPLAINT
+        # --------------------------------------------------
+
+        chief_complaint = clinical_data.get(
+            "chief_complaint",
+            {}
+        )
+
+        if isinstance(chief_complaint, dict):
+
+            if topic == "duration":
+                return bool(
+                    chief_complaint.get("duration")
+                )
+
+            if topic == "severity":
+                return (
+                    chief_complaint.get("severity")
+                    is not None
+                )
+
+        # --------------------------------------------------
+        # GENERAL SYMPTOM TOPICS
+        # --------------------------------------------------
+
+        symptoms = clinical_data.get(
+            "symptoms",
+            []
+        )
+
+        if not isinstance(symptoms, list):
+            symptoms = []
+
+        for symptom in symptoms:
+
+            if not isinstance(symptom, dict):
+                continue
+
+            details = symptom.get(
+                "details",
+                {}
+            )
+
+            if not isinstance(details, dict):
+                details = {}
+
+            # Topic directly represented by symptom
+            if topic.lower() == symptom.get(
+                "name",
+                ""
+            ).lower():
+
+                return True
+
+            # Topic represented inside details
+            if topic in details:
+
+                value = details.get(topic)
+
+                if value is not None and value != "":
+                    return True
+
+        # --------------------------------------------------
+        # OTHER CLINICAL DATA
+        # --------------------------------------------------
+
+        if topic in clinical_data:
+
+            value = clinical_data.get(topic)
+
+            if value is not None and value != "":
+                return True
+
+        return False
 
     # --------------------------------------------------
     # GET NEXT QUESTION
@@ -142,7 +270,10 @@ class QuestionEngine:
         collected_topics
     ):
 
-        # Safety defaults
+        # --------------------------------------------------
+        # SAFETY DEFAULTS
+        # --------------------------------------------------
+
         if not isinstance(clinical_data, dict):
             clinical_data = {}
 
@@ -161,6 +292,37 @@ class QuestionEngine:
         )
 
         # --------------------------------------------------
+        # REMOVE TOPICS ALREADY PRESENT IN DATA
+        # --------------------------------------------------
+
+        missing_topics = []
+
+        for topic in relevant_topics:
+
+            if topic in collected_topics:
+                continue
+
+            if self.is_topic_collected(
+                topic,
+                clinical_data
+            ):
+                continue
+
+            missing_topics.append(topic)
+
+        # --------------------------------------------------
+        # IF NOTHING IS MISSING
+        # --------------------------------------------------
+
+        if not missing_topics:
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
         # PROMPT
         # --------------------------------------------------
 
@@ -177,13 +339,13 @@ clinically relevant information should be collected next.
 You are NOT a doctor.
 
 You must NOT:
+
 - diagnose the patient
 - recommend treatment
 - prescribe medication
 - suggest a diagnosis
 - invent patient information
 - assume information that the patient has not provided
-
 
 IMPORTANT RULES:
 
@@ -197,45 +359,47 @@ IMPORTANT RULES:
 4. DO NOT ask about a topic that has already been
    collected.
 
-5. The question must be relevant to the patient's
-   current complaint.
+5. Only select the information_needed topic from
+   MISSING TOPICS.
 
 6. Prefer the most clinically useful missing
-   information rather than asking every possible
-   question.
+   information.
 
-7. Only select topics from the provided relevant
-   clinical topics whenever possible.
+7. Height and weight are required interview information
+   and must be collected if they are missing.
 
-8. Do not ask unnecessary demographic questions if
-   the information already exists.
+8. Age and gender must NOT be asked.
+   They are managed separately through the patient
+   profile/database.
 
-9. If enough relevant information has been collected,
-   return status = "done".
+9. BMI must NOT be asked from the patient.
+   BMI is calculated automatically from height and weight.
 
-10. Ask questions in a natural way that a patient
-    can easily understand.
+10. If temperature is needed, ask for the patient's
+    temperature and, when possible, the unit
+    (Celsius or Fahrenheit).
 
-11. If the patient is communicating in another
-    language, generate the question in that language.
+11. Do NOT ask unnecessary demographic questions.
 
-12. Do not combine multiple questions into one question.
-
-13. Do not ask about unrelated medical conditions
-    unless they are relevant to the current complaint
-    or already identified as part of the patient's
-    medical history.
-
-14. NEVER select an information_needed topic that
-    already appears in TOPICS ALREADY COLLECTED.
-
-15. If a topic has already been asked and the patient
-    has provided an answer, consider that topic
-    collected and move to another missing topic.
-
-16. If there are no clinically relevant missing topics,
+12. If enough relevant information has been collected,
     return status = "done".
 
+13. Ask questions in a natural way that a patient
+    can easily understand.
+
+14. If the patient is communicating in another language,
+    generate the question in that language.
+
+15. Do not combine multiple questions into one question.
+
+16. Do not ask about unrelated medical conditions unless
+    relevant to the current complaint or already present
+    in the medical history.
+
+17. NEVER select an information_needed topic that is
+    not present in MISSING TOPICS.
+
+18. If there are no missing topics, return status = "done".
 
 CURRENT CLINICAL INFORMATION:
 
@@ -245,7 +409,6 @@ CURRENT CLINICAL INFORMATION:
     ensure_ascii=False
 )}
 
-
 QUESTIONS ALREADY ASKED:
 
 {json.dumps(
@@ -253,7 +416,6 @@ QUESTIONS ALREADY ASKED:
     indent=4,
     ensure_ascii=False
 )}
-
 
 TOPICS ALREADY COLLECTED:
 
@@ -263,6 +425,13 @@ TOPICS ALREADY COLLECTED:
     ensure_ascii=False
 )}
 
+MISSING TOPICS:
+
+{json.dumps(
+    missing_topics,
+    indent=4,
+    ensure_ascii=False
+)}
 
 RELEVANT CLINICAL TOPICS:
 
@@ -272,7 +441,6 @@ RELEVANT CLINICAL TOPICS:
     ensure_ascii=False
 )}
 
-
 Return ONLY valid JSON.
 
 If another question is needed:
@@ -280,7 +448,7 @@ If another question is needed:
 {{
     "status": "continue",
     "question": "ONE question to ask the patient",
-    "information_needed": "specific topic being collected"
+    "information_needed": "ONE topic from MISSING TOPICS"
 }}
 
 If enough relevant information has been collected:
@@ -305,7 +473,9 @@ If enough relevant information has been collected:
             response_format={
                 "type": "text",
                 "mime_type": "application/json",
+
                 "schema": {
+
                     "type": "object",
 
                     "properties": {
@@ -343,7 +513,7 @@ If enough relevant information has been collected:
         )
 
         # --------------------------------------------------
-        # PARSE AND VALIDATE RESPONSE
+        # PARSE RESPONSE
         # --------------------------------------------------
 
         try:
@@ -352,9 +522,11 @@ If enough relevant information has been collected:
                 response.output_text
             )
 
-        except (json.JSONDecodeError, TypeError):
+        except (
+            json.JSONDecodeError,
+            TypeError
+        ):
 
-            # Fail safely instead of crashing the interview
             return json.dumps({
                 "status": "done",
                 "question": None,
@@ -365,9 +537,14 @@ If enough relevant information has been collected:
         # VALIDATE STATUS
         # --------------------------------------------------
 
-        status = result.get("status")
+        status = result.get(
+            "status"
+        )
 
-        if status not in ["continue", "done"]:
+        if status not in [
+            "continue",
+            "done"
+        ]:
 
             return json.dumps({
                 "status": "done",
@@ -391,13 +568,43 @@ If enough relevant information has been collected:
         # CONTINUE RESPONSE
         # --------------------------------------------------
 
-        question = result.get("question")
+        question = result.get(
+            "question"
+        )
+
         information_needed = result.get(
             "information_needed"
         )
 
         # --------------------------------------------------
-        # SAFETY CHECK AGAINST DUPLICATE TOPICS
+        # VALIDATE QUESTION
+        # --------------------------------------------------
+
+        if not question or not isinstance(
+            question,
+            str
+        ):
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
+        # VALIDATE TOPIC
+        # --------------------------------------------------
+
+        if information_needed not in missing_topics:
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
+        # FINAL DUPLICATE SAFETY CHECK
         # --------------------------------------------------
 
         if information_needed in collected_topics:
