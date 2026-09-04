@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+uploads/
+venv/git restore --staged backend/__pycache__

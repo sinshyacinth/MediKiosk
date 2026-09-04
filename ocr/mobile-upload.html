@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MediKiosk - Mobile Upload</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 20% 20%,
+                    #d9f3ea 0%,
+                    transparent 45%
+                ),
+
+                radial-gradient(
+                    circle at 80% 80%,
+                    #d3efe6 0%,
+                    transparent 45%
+                ),
+
+                #eef7f4;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 20px;
+        }
+
+
+        .card {
+
+            width: 100%;
+
+            max-width: 500px;
+
+            background: white;
+
+            border-radius: 28px;
+
+            padding: 35px 30px;
+
+            text-align: center;
+
+            box-shadow:
+                0 25px 60px
+                rgba(10, 60, 50, 0.18);
+        }
+
+
+        .logo {
+
+            font-size: 32px;
+
+            font-weight: 800;
+
+            color: #0e6f60;
+
+            margin-bottom: 8px;
+        }
+
+
+        .subtitle {
+
+            color: #7c8d8b;
+
+            font-size: 15px;
+
+            margin-bottom: 30px;
+        }
+
+
+        .icon {
+
+            font-size: 55px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .title {
+
+            font-size: 24px;
+
+            font-weight: 700;
+
+            color: #1c2b2c;
+
+            margin-bottom: 10px;
+        }
+
+
+        .description {
+
+            color: #71827f;
+
+            font-size: 15px;
+
+            line-height: 1.6;
+
+            margin-bottom: 25px;
+        }
+
+
+        .session-box {
+
+            background: #eef7f4;
+
+            border-radius: 12px;
+
+            padding: 14px;
+
+            margin-bottom: 25px;
+        }
+
+
+        .session-label {
+
+            font-size: 12px;
+
+            color: #7c8d8b;
+
+            margin-bottom: 5px;
+        }
+
+
+        .session-id {
+
+            font-size: 16px;
+
+            font-weight: 700;
+
+            color: #0e6f60;
+
+            word-break: break-all;
+        }
+
+
+        .file-area {
+
+            border: 2px dashed #b7d8d0;
+
+            border-radius: 16px;
+
+            padding: 30px 20px;
+
+            background: #f8fcfa;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+            margin-bottom: 20px;
+        }
+
+
+        .file-area:hover {
+
+            border-color: #0e6f60;
+
+            background: #f0faf6;
+        }
+
+
+        .file-icon {
+
+            font-size: 40px;
+
+            margin-bottom: 10px;
+        }
+
+
+        .file-text {
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            color: #344443;
+
+            margin-bottom: 6px;
+        }
+
+
+        .file-hint {
+
+            font-size: 13px;
+
+            color: #899896;
+        }
+
+
+        #fileInput {
+
+            display: none;
+        }
+
+
+        .selected-file {
+
+            display: none;
+
+            background: #eef7f4;
+
+            border-radius: 12px;
+
+            padding: 12px;
+
+            margin-bottom: 20px;
+
+            text-align: left;
+        }
+
+
+        .selected-file.show {
+
+            display: block;
+        }
+
+
+        .selected-label {
+
+            font-size: 12px;
+
+            color: #7c8d8b;
+
+            margin-bottom: 5px;
+        }
+
+
+        .selected-name {
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #0e6f60;
+
+            word-break: break-word;
+        }
+
+
+        .upload-button {
+
+            width: 100%;
+
+            border: none;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #0e6f60,
+                    #0a5a4e
+                );
+
+            color: white;
+
+            padding: 16px;
+
+            border-radius: 12px;
+
+            font-size: 17px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 8px 18px
+                rgba(14, 111, 96, 0.3);
+
+            transition: 0.2s;
+        }
+
+
+        .upload-button:hover {
+
+            transform: translateY(-2px);
+        }
+
+
+        .upload-button:disabled {
+
+            background: #a8b9b6;
+
+            cursor: not-allowed;
+
+            box-shadow: none;
+
+            transform: none;
+        }
+
+
+        .status {
+
+            margin-top: 18px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #0e6f60;
+
+            min-height: 20px;
+        }
+
+
+        .error {
+
+            color: #c0392b;
+        }
+
+
+        .success {
+
+            color: #16805c;
+        }
+
+
+        .supported {
+
+            margin-top: 20px;
+
+            font-size: 12px;
+
+            color: #8b9a9c;
+
+            line-height: 1.5;
+        }
+
+
+        @media (max-width: 500px) {
+
+            .card {
+
+                padding: 30px 20px;
+
+                border-radius: 22px;
+            }
+
+            .logo {
+
+                font-size: 29px;
+            }
+
+            .title {
+
+                font-size: 22px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="card">
+
+
+        <!-- LOGO -->
+
+        <div class="logo">
+            MediKiosk
+        </div>
+
+
+        <div class="subtitle">
+            Smart Healthcare Assistance
+        </div>
+
+
+        <!-- ICON -->
+
+        <div class="icon">
+            📄
+        </div>
+
+
+        <!-- TITLE -->
+
+        <div class="title">
+            Upload Medical Document
+        </div>
+
+
+        <div class="description">
+
+            Select a medical document from your
+            phone to send it securely to the
+            MediKiosk.
+
+        </div>
+
+
+        <!-- SESSION -->
+
+        <div class="session-box">
+
+            <div class="session-label">
+                Connected Kiosk Session
+            </div>
+
+            <div
+                class="session-id"
+                id="sessionId"
+            >
+                Checking session...
+            </div>
+
+        </div>
+
+
+        <!-- FILE INPUT -->
+
+        <input
+            type="file"
+            id="fileInput"
+            accept=".pdf,.jpg,.jpeg,.png"
+        >
+
+
+        <!-- FILE SELECTION AREA -->
+
+        <label
+            class="file-area"
+            for="fileInput"
+        >
+
+            <div class="file-icon">
+                📁
+            </div>
+
+            <div class="file-text">
+                Tap to select a document
+            </div>
+
+            <div class="file-hint">
+                PDF, JPG, JPEG or PNG
+            </div>
+
+        </label>
+
+
+        <!-- SELECTED FILE -->
+
+        <div
+            class="selected-file"
+            id="selectedFile"
+        >
+
+            <div class="selected-label">
+                Selected document
+            </div>
+
+            <div
+                class="selected-name"
+                id="selectedFileName"
+            ></div>
+
+        </div>
+
+
+        <!-- UPLOAD BUTTON -->
+
+        <button
+            class="upload-button"
+            id="uploadButton"
+            type="button"
+            disabled
+        >
+
+            Upload Document
+
+        </button>
+
+
+        <!-- STATUS -->
+
+        <div
+            class="status"
+            id="status"
+        >
+            Select a document to continue.
+        </div>
+
+
+        <!-- SUPPORTED FILES -->
+
+        <div class="supported">
+
+            Supported formats:
+            PDF, JPG, JPEG, PNG
+
+            <br>
+
+            Maximum file size will be configured
+            when the backend is connected.
+
+        </div>
+
+
+    </div>
+
+
+
+    <script>
+
+
+        // ==========================================
+        // GET HTML ELEMENTS
+        // ==========================================
+
+        const sessionIdElement =
+            document.getElementById("sessionId");
+
+
+        const fileInput =
+            document.getElementById("fileInput");
+
+
+        const selectedFile =
+            document.getElementById("selectedFile");
+
+
+        const selectedFileName =
+            document.getElementById("selectedFileName");
+
+
+        const uploadButton =
+            document.getElementById("uploadButton");
+
+
+        const status =
+            document.getElementById("status");
+
+
+
+        // ==========================================
+        // GET SESSION ID FROM QR URL
+        // ==========================================
+
+        const urlParams =
+            new URLSearchParams(
+                window.location.search
+            );
+
+
+        const sessionId =
+            urlParams.get("session");
+
+
+
+        // ==========================================
+        // CHECK SESSION
+        // ==========================================
+
+        if (sessionId) {
+
+            sessionIdElement.textContent =
+                sessionId;
+
+            status.textContent =
+                "Connected to kiosk. Select a document.";
+
+        }
+
+        else {
+
+            sessionIdElement.textContent =
+                "No session found";
+
+            status.textContent =
+                "Please scan the QR code from the kiosk.";
+
+            status.classList.add("error");
+
+            uploadButton.disabled = true;
+
+        }
+
+
+
+        // ==========================================
+        // FILE SELECTED
+        // ==========================================
+
+        fileInput.addEventListener(
+            "change",
+            function () {
+
+                const file =
+                    fileInput.files[0];
+
+
+                // No file selected
+
+                if (!file) {
+
+                    selectedFile.classList.remove(
+                        "show"
+                    );
+
+                    uploadButton.disabled = true;
+
+                    status.textContent =
+                        "Select a document to continue.";
+
+                    return;
+                }
+
+
+
+                // ==================================
+                // CHECK FILE TYPE
+                // ==================================
+
+                const allowedTypes = [
+
+                    "application/pdf",
+
+                    "image/jpeg",
+
+                    "image/png"
+
+                ];
+
+
+                if (
+                    !allowedTypes.includes(
+                        file.type
+                    )
+                ) {
+
+                    status.textContent =
+                        "Please select a PDF, JPG or PNG file.";
+
+                    status.classList.add(
+                        "error"
+                    );
+
+                    uploadButton.disabled =
+                        true;
+
+                    selectedFile.classList.remove(
+                        "show"
+                    );
+
+                    return;
+                }
+
+
+
+                // ==================================
+                // SHOW FILE NAME
+                // ==================================
+
+                selectedFileName.textContent =
+                    file.name;
+
+
+                selectedFile.classList.add(
+                    "show"
+                );
+
+
+                uploadButton.disabled =
+                    false;
+
+
+                status.textContent =
+                    "Document selected. Tap Upload Document.";
+
+                status.classList.remove(
+                    "error"
+                );
+
+            }
+        );
+
+
+
+        // ==========================================
+        // UPLOAD BUTTON
+        // ==========================================
+
+        uploadButton.addEventListener(
+            "click",
+            function () {
+
+                const file =
+                    fileInput.files[0];
+
+
+                if (!file) {
+
+                    status.textContent =
+                        "Please select a document first.";
+
+                    status.classList.add(
+                        "error"
+                    );
+
+                    return;
+                }
+
+
+                // ==================================
+                // MILESTONE 2
+                // ==================================
+                //
+                // Backend upload will be connected
+                // in the next milestone.
+                //
+
+                status.textContent =
+                    "Document ready to upload.";
+
+                status.classList.remove(
+                    "error"
+                );
+
+                console.log(
+                    "Session ID:",
+                    sessionId
+                );
+
+                console.log(
+                    "Selected file:",
+                    file.name
+                );
+
+                console.log(
+                    "File type:",
+                    file.type
+                );
+
+                console.log(
+                    "File size:",
+                    file.size,
+                    "bytes"
+                );
+
+
+                // Temporary demonstration
+
+                alert(
+                    "Document selected successfully!\n\n" +
+                    "Session: " +
+                    sessionId +
+                    "\n\n" +
+                    "File: " +
+                    file.name +
+                    "\n\n" +
+                    "Backend upload will be connected next."
+                );
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
