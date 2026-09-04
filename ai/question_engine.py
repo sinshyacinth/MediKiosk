@@ -38,37 +38,40 @@ class QuestionEngine:
             api_key=os.getenv("GEMINI_API_KEY")
         )
 
-
     # --------------------------------------------------
     # GET RELEVANT TOPICS
     # --------------------------------------------------
 
     def get_relevant_topics(self, clinical_data):
 
-        chief_complaint = clinical_data.get(
-        "chief_complaint",
-        {}
-    )
+        # Safety check
+        if not isinstance(clinical_data, dict):
+            return []
 
-    # --------------------------------------------------
-    # Handle dictionary format
-    # --------------------------------------------------
+        chief_complaint = clinical_data.get(
+            "chief_complaint",
+            {}
+        )
+
+        # --------------------------------------------------
+        # Handle dictionary format
+        # --------------------------------------------------
 
         if isinstance(chief_complaint, dict):
 
             category = chief_complaint.get(
-            "category",
-            ""
-        )
+                "category",
+                ""
+            )
 
             description = chief_complaint.get(
-            "description",
-            ""
-        )
+                "description",
+                ""
+            )
 
-    # --------------------------------------------------
-    # Handle old string format
-    # --------------------------------------------------
+        # --------------------------------------------------
+        # Handle old string format
+        # --------------------------------------------------
 
         elif isinstance(chief_complaint, str):
 
@@ -80,42 +83,53 @@ class QuestionEngine:
             category = ""
             description = ""
 
+        # Make sure values are strings
+        if not isinstance(category, str):
+            category = ""
 
-    # --------------------------------------------------
-    # Try standardized category first
-    # --------------------------------------------------
+        if not isinstance(description, str):
+            description = ""
+
+        # --------------------------------------------------
+        # Try standardized category first
+        # --------------------------------------------------
+
+        category = category.lower().strip()
 
         if category:
-
-            category = category.lower().strip()
 
             if category in QUESTION_GUIDELINES:
 
                 return QUESTION_GUIDELINES[
-                category
-            ]["topics"]
+                    category
+                ].get("topics", [])
 
+        # --------------------------------------------------
+        # Fallback using complaint description
+        # --------------------------------------------------
 
-    # --------------------------------------------------
-    # Temporary fallback using description
-    # --------------------------------------------------
+        complaint_text = description.lower().strip()
 
-        complaint_text = description.lower()
+        if complaint_text:
 
-        for condition, data in QUESTION_GUIDELINES.items():
+            for condition, data in QUESTION_GUIDELINES.items():
 
-            condition_name = condition.replace(
-            "_",
-            " "
-        )
+                condition_name = condition.replace(
+                    "_",
+                    " "
+                ).lower()
 
-        if condition_name in complaint_text:
+                # IMPORTANT:
+                # This check must be INSIDE the loop.
+                if condition_name in complaint_text:
 
-            return data["topics"]
+                    return data.get("topics", [])
 
+        # --------------------------------------------------
+        # No matching complaint found
+        # --------------------------------------------------
 
         return []
-
 
     # --------------------------------------------------
     # GET NEXT QUESTION
@@ -128,10 +142,23 @@ class QuestionEngine:
         collected_topics
     ):
 
+        # Safety defaults
+        if not isinstance(clinical_data, dict):
+            clinical_data = {}
+
+        if not isinstance(questions_asked, list):
+            questions_asked = []
+
+        if not isinstance(collected_topics, list):
+            collected_topics = []
+
+        # --------------------------------------------------
+        # GET RELEVANT TOPICS
+        # --------------------------------------------------
+
         relevant_topics = self.get_relevant_topics(
             clinical_data
         )
-
 
         # --------------------------------------------------
         # PROMPT
@@ -199,6 +226,16 @@ IMPORTANT RULES:
     or already identified as part of the patient's
     medical history.
 
+14. NEVER select an information_needed topic that
+    already appears in TOPICS ALREADY COLLECTED.
+
+15. If a topic has already been asked and the patient
+    has provided an answer, consider that topic
+    collected and move to another missing topic.
+
+16. If there are no clinically relevant missing topics,
+    return status = "done".
+
 
 CURRENT CLINICAL INFORMATION:
 
@@ -255,7 +292,6 @@ If enough relevant information has been collected:
 }}
 """
 
-
         # --------------------------------------------------
         # GEMINI STRUCTURED OUTPUT
         # --------------------------------------------------
@@ -306,9 +342,82 @@ If enough relevant information has been collected:
             }
         )
 
+        # --------------------------------------------------
+        # PARSE AND VALIDATE RESPONSE
+        # --------------------------------------------------
+
+        try:
+
+            result = json.loads(
+                response.output_text
+            )
+
+        except (json.JSONDecodeError, TypeError):
+
+            # Fail safely instead of crashing the interview
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
 
         # --------------------------------------------------
-        # RETURN STRUCTURED RESULT
+        # VALIDATE STATUS
         # --------------------------------------------------
 
-        return response.output_text
+        status = result.get("status")
+
+        if status not in ["continue", "done"]:
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
+        # DONE RESPONSE
+        # --------------------------------------------------
+
+        if status == "done":
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
+        # CONTINUE RESPONSE
+        # --------------------------------------------------
+
+        question = result.get("question")
+        information_needed = result.get(
+            "information_needed"
+        )
+
+        # --------------------------------------------------
+        # SAFETY CHECK AGAINST DUPLICATE TOPICS
+        # --------------------------------------------------
+
+        if information_needed in collected_topics:
+
+            return json.dumps({
+                "status": "done",
+                "question": None,
+                "information_needed": None
+            })
+
+        # --------------------------------------------------
+        # RETURN FINAL RESULT
+        # --------------------------------------------------
+
+        return json.dumps({
+
+            "status": "continue",
+
+            "question": question,
+
+            "information_needed": information_needed
+
+        })
