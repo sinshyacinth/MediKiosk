@@ -74,9 +74,8 @@ async def upload_document(
 def run_ocr(session_id: str, document_id: uuid.UUID, file_path: str) -> None:
     sessions[session_id]["status"] = "processing"
     try:
-        text, method = extract_text(file_path)
+        text = extract_text(file_path)
         sessions[session_id]["extracted_text"] = text
-        sessions[session_id]["ocr_method"] = method
         sessions[session_id]["status"] = "done"
 
         _save_ocr_result(
@@ -116,6 +115,7 @@ def _save_ocr_result(
             raw_ocr_text=raw_ocr_text,
             ocr_status=ocr_status,
             error_message=error_message,
+            language="en"
         )
         db.add(result)
         db.commit()
