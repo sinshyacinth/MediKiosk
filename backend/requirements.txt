@@ -5,3 +5,5 @@ pytesseract
 pillow
 pdf2image
 pypdf
+sqlalchemy
+psycopg2-binary
