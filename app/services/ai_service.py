@@ -34,21 +34,37 @@ class ClinicalAIService:
     def _state(self, sid, language):
         key = str(sid)
         state = self._states.get(key)
+
         if state is not None:
             return state
 
         try:
-            state = MediKioskClinicalAI() if MediKioskClinicalAI else None
+            state = (
+                MediKioskClinicalAI()
+                if MediKioskClinicalAI
+                else None
+            )
         except Exception:
             state = None
 
-        self._states[key] = state or _FallbackState(language)
+        self._states[key] = (
+            state or _FallbackState(language)
+        )
+
         return self._states[key]
 
-    def _hydrate_state(self, db, session, state):
+    def _hydrate_state(
+        self,
+        db,
+        session,
+        state,
+    ):
         history = (
             db.query(ClinicalHistory)
-            .filter(ClinicalHistory.history_session_id == session.id)
+            .filter(
+                ClinicalHistory.history_session_id
+                == session.id
+            )
             .first()
         )
 
@@ -61,10 +77,14 @@ class ClinicalAIService:
         ai_questions = (
             db.query(SessionQuestion)
             .filter(
-                SessionQuestion.history_session_id == session.id,
-                SessionQuestion.source == "ai",
+                SessionQuestion.history_session_id
+                == session.id,
+                SessionQuestion.source
+                == "ai",
             )
-            .order_by(SessionQuestion.created_at.asc())
+            .order_by(
+                SessionQuestion.created_at.asc()
+            )
             .all()
         )
 
@@ -79,8 +99,19 @@ class ClinicalAIService:
             if q.information_needed
         ]
 
-    def _check_consent(self, db, user_id, sid, field):
-        if not has_consent(db, user_id, sid, field):
+    def _check_consent(
+        self,
+        db,
+        user_id,
+        sid,
+        field,
+    ):
+        if not has_consent(
+            db,
+            user_id,
+            sid,
+            field,
+        ):
             raise ValueError(
                 f"{field.upper()}_CONSENT_REQUIRED"
             )
@@ -94,10 +125,16 @@ class ClinicalAIService:
         language,
         input_mode="text",
     ):
-        session = self._owned(db, user_id, sid)
+        session = self._owned(
+            db,
+            user_id,
+            sid,
+        )
 
         if not session:
-            raise ValueError("HISTORY_SESSION_NOT_FOUND")
+            raise ValueError(
+                "HISTORY_SESSION_NOT_FOUND"
+            )
 
         self._check_consent(
             db,
@@ -108,7 +145,10 @@ class ClinicalAIService:
 
         lang = language or session.language
 
-        state = self._state(sid, lang)
+        state = self._state(
+            sid,
+            lang,
+        )
 
         self._hydrate_state(
             db,
@@ -121,6 +161,7 @@ class ClinicalAIService:
                 text,
                 lang,
             )
+
         except Exception:
             state = _FallbackState(
                 lang,
@@ -131,7 +172,9 @@ class ClinicalAIService:
                 ) or {},
             )
 
-            self._states[str(sid)] = state
+            self._states[
+                str(sid)
+            ] = state
 
             result = state.process_answer(
                 text,
@@ -143,18 +186,29 @@ class ClinicalAIService:
             session,
             text,
             input_mode,
-            result.get("clinical_data", {}),
+            result.get(
+                "clinical_data",
+                {},
+            ),
             lang,
         )
 
-        next_q = result.get("next_question")
-        topic = result.get("information_needed")
+        next_q = result.get(
+            "next_question"
+        )
 
-        if next_q and not self._ai_question_exists(
-            db,
-            session.id,
-            next_q,
-            topic,
+        topic = result.get(
+            "information_needed"
+        )
+
+        if (
+            next_q
+            and not self._ai_question_exists(
+                db,
+                session.id,
+                next_q,
+                topic,
+            )
         ):
             sq = SessionQuestion(
                 history_session_id=session.id,
@@ -164,9 +218,11 @@ class ClinicalAIService:
                 language=lang,
                 required=False,
                 source="ai",
-                display_order=self._next_ai_display_order(
-                    db,
-                    session.id,
+                display_order=(
+                    self._next_ai_display_order(
+                        db,
+                        session.id,
+                    )
                 ),
             )
 
@@ -176,7 +232,12 @@ class ClinicalAIService:
 
         return result
 
-    def complete(self, db, user_id, sid):
+    def complete(
+        self,
+        db,
+        user_id,
+        sid,
+    ):
         session = self._owned(
             db,
             user_id,
@@ -184,7 +245,9 @@ class ClinicalAIService:
         )
 
         if not session:
-            raise ValueError("HISTORY_SESSION_NOT_FOUND")
+            raise ValueError(
+                "HISTORY_SESSION_NOT_FOUND"
+            )
 
         self._check_consent(
             db,
@@ -206,6 +269,7 @@ class ClinicalAIService:
 
         try:
             result = state.complete_interview()
+
         except Exception:
             result = _FallbackState(
                 session.language,
@@ -216,21 +280,25 @@ class ClinicalAIService:
                 ) or {},
             ).complete_interview()
 
-        clinical_data = self._enrich_with_patient_profile(
-            db,
-            session,
-            result.get(
-                "clinical_data",
-                {},
-            ),
+        clinical_data = (
+            self._enrich_with_patient_profile(
+                db,
+                session,
+                result.get(
+                    "clinical_data",
+                    {},
+                ),
+            )
         )
 
-        flags = result.get(
-            "safety",
-            {},
-        ).get(
-            "red_flags",
-            [],
+        flags = (
+            result.get(
+                "safety",
+                {},
+            ).get(
+                "red_flags",
+                [],
+            )
         )
 
         summary = result.get(
@@ -289,7 +357,12 @@ class ClinicalAIService:
             "version": version,
         }
 
-    def red_flags(self, db, user_id, sid):
+    def red_flags(
+        self,
+        db,
+        user_id,
+        sid,
+    ):
         session = self._owned(
             db,
             user_id,
@@ -297,7 +370,9 @@ class ClinicalAIService:
         )
 
         if not session:
-            raise ValueError("HISTORY_SESSION_NOT_FOUND")
+            raise ValueError(
+                "HISTORY_SESSION_NOT_FOUND"
+            )
 
         self._check_consent(
             db,
@@ -309,6 +384,12 @@ class ClinicalAIService:
         data = self._history(
             db,
             session.id,
+        )
+
+        # Always run deterministic fallback
+        # safety detection.
+        fallback_flags = _fallback_flags(
+            data
         )
 
         try:
@@ -327,17 +408,52 @@ class ClinicalAIService:
                 [],
             )
 
+            if not isinstance(
+                flags,
+                list,
+            ):
+                flags = []
+
+            # Gemini may return an empty list
+            # even when the history contains an
+            # urgent symptom. Never allow that
+            # result to hide a deterministic
+            # safety flag.
+            if fallback_flags:
+                existing_text = json.dumps(
+                    flags,
+                    ensure_ascii=False,
+                ).lower()
+
+                for fallback_flag in fallback_flags:
+                    fallback_name = str(
+                        fallback_flag.get(
+                            "flag",
+                            "",
+                        )
+                    ).lower()
+
+                    if (
+                        fallback_name
+                        not in existing_text
+                    ):
+                        flags.append(
+                            fallback_flag
+                        )
+
             return {
                 "red_flags": flags,
-                "severity": _severity(flags),
+                "severity": _severity(
+                    flags
+                ),
             }
 
         except Exception:
-            flags = _fallback_flags(data)
-
             return {
-                "red_flags": flags,
-                "severity": _severity(flags),
+                "red_flags": fallback_flags,
+                "severity": _severity(
+                    fallback_flags
+                ),
             }
 
     def extract_document(
@@ -385,7 +501,10 @@ class ClinicalAIService:
             .first()
         )
 
-        if not ocr or not ocr.raw_ocr_text.strip():
+        if (
+            not ocr
+            or not ocr.raw_ocr_text.strip()
+        ):
             raise ValueError(
                 "OCR_RESULT_NOT_FOUND"
             )
@@ -405,11 +524,13 @@ class ClinicalAIService:
 
             raw = model.extract(
                 ocr.raw_ocr_text,
-                ocr.language or session.language,
+                ocr.language
+                or session.language,
                 history,
             )
 
             extracted = json.loads(raw)
+
             provider = self.MODEL
 
         except Exception:
@@ -460,7 +581,11 @@ class ClinicalAIService:
         db.commit()
         db.refresh(row)
 
-        return row, merged, provider
+        return (
+            row,
+            merged,
+            provider,
+        )
 
     def correct(
         self,
@@ -502,7 +627,9 @@ class ClinicalAIService:
                 "AI_EXTRACTION_NOT_FOUND"
             )
 
-        original = extraction.extracted_data
+        original = (
+            extraction.extracted_data
+        )
 
         corrected = json.loads(
             json.dumps(
@@ -536,7 +663,9 @@ class ClinicalAIService:
             history,
         )
 
-        from database.models import PatientCorrection
+        from database.models import (
+            PatientCorrection
+        )
 
         db.add(
             PatientCorrection(
@@ -588,7 +717,9 @@ class ClinicalAIService:
         if input_mode not in sources:
             sources.append(input_mode)
 
-        session_info["input_sources"] = sources
+        session_info[
+            "input_sources"
+        ] = sources
 
         payload["session"] = session_info
 
@@ -615,29 +746,46 @@ class ClinicalAIService:
         # Remove duplicate symptom entries
         # while preserving the most informative
         # version of each symptom.
-        symptoms = payload.get("symptoms")
+        symptoms = payload.get(
+            "symptoms"
+        )
 
-        if isinstance(symptoms, list):
+        if isinstance(
+            symptoms,
+            list,
+        ):
             unique = {}
 
             for item in symptoms:
-                if not isinstance(item, dict):
+                if not isinstance(
+                    item,
+                    dict,
+                ):
                     continue
 
                 name = str(
-                    item.get("name", "")
+                    item.get(
+                        "name",
+                        "",
+                    )
                 ).strip().lower()
 
                 if not name:
                     continue
 
-                existing = unique.get(name)
+                existing = unique.get(
+                    name
+                )
 
                 if existing is None:
-                    unique[name] = dict(item)
+                    unique[name] = dict(
+                        item
+                    )
                     continue
 
-                merged = dict(existing)
+                merged = dict(
+                    existing
+                )
 
                 for key, value in item.items():
                     if value not in (
@@ -688,7 +836,8 @@ class ClinicalAIService:
             .filter(
                 SessionQuestion.history_session_id
                 == sid,
-                SessionQuestion.source == "ai",
+                SessionQuestion.source
+                == "ai",
                 SessionQuestion.question_text
                 == text,
             )
@@ -730,9 +879,18 @@ class ClinicalAIService:
         sid,
     ):
         try:
-            uid = UUID(str(user_id))
-            session_id = UUID(str(sid))
-        except (ValueError, TypeError):
+            uid = UUID(
+                str(user_id)
+            )
+
+            session_id = UUID(
+                str(sid)
+            )
+
+        except (
+            ValueError,
+            TypeError,
+        ):
             return None
 
         return (
@@ -765,7 +923,9 @@ class ClinicalAIService:
         )
 
         return (
-            dict(h.clinical_data or {})
+            dict(
+                h.clinical_data or {}
+            )
             if h
             else {}
         )
@@ -789,7 +949,9 @@ class ClinicalAIService:
                 history_session_id=sid,
                 clinical_data=data,
             )
+
             db.add(h)
+
         else:
             h.clinical_data = data
 
@@ -826,13 +988,19 @@ class ClinicalAIService:
                 ),
                 "gender": patient.gender,
                 "height_cm": (
-                    float(patient.height_cm)
-                    if patient.height_cm is not None
+                    float(
+                        patient.height_cm
+                    )
+                    if patient.height_cm
+                    is not None
                     else None
                 ),
                 "weight_kg": (
-                    float(patient.weight_kg)
-                    if patient.weight_kg is not None
+                    float(
+                        patient.weight_kg
+                    )
+                    if patient.weight_kg
+                    is not None
                     else None
                 ),
                 "date_of_birth": (
@@ -857,7 +1025,9 @@ class _FallbackState:
         data=None,
     ):
         self.language = language
-        self.clinical_data = data or {}
+        self.clinical_data = (
+            data or {}
+        )
         self.questions_asked = []
         self.collected_topics = []
 
@@ -868,9 +1038,11 @@ class _FallbackState:
     ):
         d = _extract(text)
 
-        self.clinical_data = merge_clinical_data(
-            self.clinical_data,
-            d,
+        self.clinical_data = (
+            merge_clinical_data(
+                self.clinical_data,
+                d,
+            )
         )
 
         v = self.clinical_data.setdefault(
@@ -908,6 +1080,7 @@ class _FallbackState:
             self.questions_asked.append(
                 q[0]
             )
+
             self.collected_topics.append(
                 q[1]
             )
@@ -933,7 +1106,9 @@ class _FallbackState:
             ),
         }
 
-    def complete_interview(self):
+    def complete_interview(
+        self,
+    ):
         flags = _fallback_flags(
             self.clinical_data
         )
@@ -993,7 +1168,10 @@ def _set_path(
     cur = data
 
     for part in parts[:-1]:
-        if not isinstance(cur, dict):
+        if not isinstance(
+            cur,
+            dict,
+        ):
             raise ValueError(
                 "INVALID_FIELD_PATH"
             )
@@ -1009,7 +1187,10 @@ def _set_path(
 
         cur = cur[part]
 
-    if not isinstance(cur, dict):
+    if not isinstance(
+        cur,
+        dict,
+    ):
         raise ValueError(
             "INVALID_FIELD_PATH"
         )
@@ -1058,7 +1239,8 @@ def _extract(text):
     v = {}
 
     m = re.search(
-        r"(\d+(?:\.\d+)?)\s*(?:kg|kilograms?)\b",
+        r"(\d+(?:\.\d+)?)\s*"
+        r"(?:kg|kilograms?)\b",
         l,
     )
 
@@ -1068,7 +1250,8 @@ def _extract(text):
         )
 
     m = re.search(
-        r"(\d+(?:\.\d+)?)\s*(?:cm|centimeters?)\b",
+        r"(\d+(?:\.\d+)?)\s*"
+        r"(?:cm|centimeters?)\b",
         l,
     )
 
@@ -1078,7 +1261,8 @@ def _extract(text):
         )
 
     m = re.search(
-        r"(\d+(?:\.\d+)?)\s*°?\s*(fahrenheit|celsius|[fc])\b",
+        r"(\d+(?:\.\d+)?)\s*"
+        r"°?\s*(fahrenheit|celsius|[fc])\b",
         l,
     )
 
@@ -1097,14 +1281,17 @@ def _extract(text):
         d["vitals"] = v
 
     m = re.search(
-        r"(?:for|since)\s+(\d+\s+(?:day|days|week|weeks|month|months|year|years))",
+        r"(?:for|since)\s+"
+        r"(\d+\s+"
+        r"(?:day|days|week|weeks|month|months|"
+        r"year|years))",
         l,
     )
 
     if m:
-        d["chief_complaint"]["duration"] = (
-            m.group(1)
-        )
+        d[
+            "chief_complaint"
+        ]["duration"] = m.group(1)
 
     cond = [
         x
@@ -1328,11 +1515,14 @@ def _fallback_flags(data):
     ):
         flags.append(
             {
-                "flag": "Potential urgent symptom reported",
+                "flag": (
+                    "Potential urgent symptom reported"
+                ),
                 "severity": "high",
                 "reason": (
                     "The history contains information "
-                    "that may require prompt clinical attention."
+                    "that may require prompt clinical "
+                    "attention."
                 ),
                 "source": "patient",
             }
