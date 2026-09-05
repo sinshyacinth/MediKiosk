@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediKiosk — Login & Sign Up</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:#102d3c;background:linear-gradient(135deg,#edf8f6,#fff 50%,#e3f4f0)}
+button,input,select{font:inherit}.app{min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center}.card{width:min(1180px,100%);min-height:690px;background:#fff;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:51% 49%;box-shadow:0 25px 70px #164d4d20}
+.left{position:relative;overflow:hidden;padding:32px 44px;background:linear-gradient(145deg,#fff,#f8fcfb 40%,#d9f2ed 75%,#a5dcd4)}.left:before{content:"";position:absolute;width:650px;height:390px;left:-180px;top:-70px;background:#fff;border-radius:0 0 65% 0}.brand,.hero,.privacy{position:relative;z-index:3}.brand{display:flex;gap:11px;align-items:center}.logo{width:45px;height:45px;border-radius:14px;background:#119b8f;color:#fff;display:grid;place-items:center;font-size:25px;font-weight:900}.brand b{display:block;font-size:21px;color:#08776e}.brand small{font-size:10px;color:#687a7c}.hero{margin-top:70px}.hero h1{font-size:46px;line-height:1.02;letter-spacing:-2px;margin:0}.hero h1 span{color:#119b8f}.hero p{max-width:355px;color:#60747a;line-height:1.65;font-size:15px}.benefits{display:grid;gap:13px;margin-top:24px}.benefit{display:flex;gap:11px}.bi{width:34px;height:34px;flex:none;border-radius:10px;background:#ffffffdd;border:1px solid #c8e6e0;color:#119b8f;display:grid;place-items:center;font-weight:bold}.benefit b{display:block;font-size:12px}.benefit span{font-size:11px;color:#6d7f82}.doctor{position:absolute;z-index:4;right:-18px;bottom:-8px;width:48%;max-width:340px;min-width:270px;animation:robotFloat 4.6s ease-in-out infinite;filter:drop-shadow(0 15px 20px #164d4d20)}.doctor svg{width:100%;display:block}@keyframes robotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.privacy{position:absolute;left:30px;bottom:22px;background:#ffffffdd;border:1px solid #fff;border-radius:14px;padding:11px 14px;font-size:10px;color:#617575;max-width:290px}.privacy b{display:block;color:#102d3c;font-size:11px}.right{padding:30px 54px;display:flex;align-items:center;justify-content:center}.formbox{width:100%;max-width:480px}.tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:18px}.lang,.voice{height:42px;border:1px solid #dce7e7;border-radius:12px;background:#fff;padding:0 13px;font-weight:750;color:#102d3c}.voice{background:#f1fbf8;color:#119b8f;border-color:#bfe2dc;cursor:pointer}.voice.active{background:#d9f4ee}.heading{text-align:center}.heading h2{font-size:30px;margin:0}.heading p{font-size:13px;color:#718188;margin:7px 0 18px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f1f7f6;border:1px solid #dce7e7;border-radius:12px;margin-bottom:18px}.tab{height:42px;border:0;border-radius:9px;background:transparent;color:#758381;font-weight:800;cursor:pointer}.tab.active{background:#fff;color:#119b8f;box-shadow:0 3px 10px #164d4d12}.field{margin-bottom:13px}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}.wrap{position:relative}.wrap input,.wrap select{width:100%;height:50px;border:1.4px solid #d7e3e4;border-radius:11px;padding:0 42px 0 38px;outline:none;color:#102d3c;background:#fff;font-size:13px}.wrap input:focus,.wrap select:focus{border-color:#50bbae;box-shadow:0 0 0 3px #119b8f18}.icon{position:absolute;left:13px;top:15px;color:#839195}.eye{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;background:transparent;color:#78888c;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;margin:3px 0 15px;font-size:13px}.remember{display:flex!important;align-items:center;gap:7px!important;margin:0!important;color:#56686d!important}.remember input{width:16px;height:16px;accent-color:#119b8f}.link{color:#119b8f;font-weight:800;text-decoration:none;cursor:pointer}.primary,.secondary{width:100%;height:52px;border-radius:11px;font-weight:850}.primary{border:0;background:linear-gradient(#119b8f,#08776e);color:#fff;box-shadow:0 8px 18px #119b8f26}.secondary{border:1.4px solid #61bfb3;background:#fff;color:#119b8f}.divider{display:flex;align-items:center;gap:10px;margin:15px 0;color:#a0abad;font-size:11px}.divider:before,.divider:after{content:"";height:1px;background:#e3eaea;flex:1}.support{text-align:center;color:#7a898d;font-size:11px;margin-top:7px}.bottom{text-align:center;color:#6f7e82;font-size:13px;margin-top:17px}.message{min-height:18px;color:#ad4444;font-size:12px;font-weight:700;margin-top:6px}.register-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}.full{grid-column:1/-1}.back{border:0;background:transparent;color:#119b8f;font-weight:800;padding:0;margin-bottom:12px;cursor:pointer}.reqs{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 9px}.req{font-size:10px;padding:4px 7px;border-radius:999px;background:#f1f6f5;color:#7b8989}.req.ok{background:#e3f7f0;color:#247764}.photo{height:51px;border:1.5px dashed #b8d8d3;border-radius:11px;display:flex;align-items:center;gap:9px;padding:0 12px;color:#657b7d;font-size:12px;cursor:pointer}.photo input{display:none}.photo img{display:none;width:38px;height:38px;border-radius:8px;object-fit:cover}.captcha{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;margin-top:3px}.captcha-code{height:49px;border:1px dashed #9fc9c2;border-radius:11px;background:#eff9f6;display:flex;align-items:center;justify-content:center;color:#256d63;font-size:19px;font-weight:900;letter-spacing:4px;font-style:italic;user-select:none}.refresh{height:49px;width:48px;border:1px solid #dce7e7;background:#fff;border-radius:11px;color:#119b8f;font-size:19px;cursor:pointer}.captcha-input{margin-top:7px}.photo-replaced-note{font-size:10px;color:#78908f;margin-top:5px}.success{background:#edf9f5;border:1px solid #ccebe1;color:#247764;border-radius:11px;padding:14px;margin:15px 0;font-size:12px}.success strong{font-size:15px}.modal{position:fixed;inset:0;background:#0c28305a;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.show{display:flex}.modal-card{background:#fff;width:min(430px,100%);border-radius:20px;padding:24px;box-shadow:0 25px 65px #0003}.modal-card h3{margin:0 0 8px}.modal-card p{font-size:13px;color:#687a7e;line-height:1.55}.modal-card button{height:42px;border-radius:10px;padding:0 15px;border:1px solid #dce7e7;background:#fff;font-weight:800}.modal-card .ok{background:#119b8f;color:#fff;border:0}
+@media(max-width:900px){.card{grid-template-columns:1fr}.left{min-height:500px}.right{padding:30px 28px}}@media(max-width:560px){.app{padding:8px}.card{border-radius:18px}.left{padding:23px 20px;min-height:500px}.hero{margin-top:45px}.hero h1{font-size:35px}.doctor{width:50%;min-width:190px}.privacy{left:16px;bottom:14px}.right{padding:24px 16px}.register-grid{grid-template-columns:1fr}.full{grid-column:auto}.tools{justify-content:stretch}.lang,.voice{flex:1}}
+</style>
+</head>
+<body>
+<div class="app"><div class="card">
+<section class="left">
+<div class="brand"><div class="logo">✚</div><div><b>MediKiosk</b><small>Smart Healthcare Assistance</small></div></div>
+<div class="hero"><h1>Your Health.<br>Your History.<br><span>Better Care.</span></h1><p id="hero">Complete your medical history before your consultation and help your doctor provide faster, more informed care.</p>
+<div class="benefits"><div class="benefit"><div class="bi">✦</div><div><b id="ai">AI-Assisted</b><span id="ais">Intelligent clinical history taking</span></div></div><div class="benefit"><div class="bi">◉</div><div><b id="multi">Multilingual</b><span>English & हिंदी</span></div></div><div class="benefit"><div class="bi">✓</div><div><b id="secure">Secure & Private</b><span id="secures">Your health information stays protected</span></div></div><div class="benefit"><div class="bi">✚</div><div><b id="abha">ABHA Integrated</b><span>Digital healthcare identity</span></div></div></div></div>
+<div class="doctor">
+<svg viewBox="0 0 420 470" aria-label="Cute MediKiosk healthcare assistant">
+  <line x1="205" y1="31" x2="205" y2="67" stroke="#0e6f60" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="205" cy="22" r="11" fill="#1f8f78"/>
+  <ellipse cx="92" cy="199" rx="16" ry="34" fill="#1f8f78"/>
+  <ellipse cx="318" cy="199" rx="16" ry="34" fill="#1f8f78"/>
+  <rect x="100" y="70" width="210" height="184" rx="60" fill="#fff" stroke="#dfeee9" stroke-width="2"/>
+  <rect x="128" y="108" width="154" height="108" rx="38" fill="#12262a"/>
+  <circle cx="177" cy="160" r="15" fill="#12262a" stroke="#5be5c4" stroke-width="4"/>
+  <circle cx="177" cy="160" r="5" fill="#5be5c4"/>
+  <circle cx="233" cy="160" r="15" fill="#12262a" stroke="#5be5c4" stroke-width="4"/>
+  <circle cx="233" cy="160" r="5" fill="#5be5c4"/>
+  <path d="M190 190 Q205 202 220 190" stroke="#5be5c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="185" y="252" width="40" height="18" fill="#cdeee4"/>
+  <path d="M120 270h170a26 26 0 0 1 26 26v90a30 30 0 0 1-30 30H124a30 30 0 0 1-30-30v-90a26 26 0 0 1 26-26z" fill="#fff" stroke="#dfeee9" stroke-width="2"/>
+  <circle cx="205" cy="352" r="30" fill="#e9fbf5"/>
+  <rect x="192" y="336" width="26" height="32" rx="6" fill="#1f8f78"/>
+  <rect x="184" y="344" width="42" height="16" rx="6" fill="#1f8f78"/>
+  <path d="M128 300q-34 10-34 55 0 26 20 34" stroke="#fff" stroke-width="34" fill="none" stroke-linecap="round"/>
+  <path d="M283 300q70-10 96-78" stroke="#fff" stroke-width="34" fill="none" stroke-linecap="round"/>
+  <g transform="translate(379 222)">
+    <circle r="23" fill="#2e8b6f"/>
+    <rect x="-3" y="-44" width="12" height="28" rx="6" fill="#2e8b6f" transform="rotate(-14)"/>
+    <rect x="6" y="-46" width="12" height="30" rx="6" fill="#2e8b6f" transform="rotate(-2)"/>
+    <rect x="15" y="-44" width="12" height="28" rx="6" fill="#2e8b6f" transform="rotate(10)"/>
+    <rect x="24" y="-38" width="11" height="24" rx="5" fill="#2e8b6f" transform="rotate(22)"/>
+    <rect x="-20" y="-6" width="20" height="13" rx="6" fill="#2e8b6f" transform="rotate(-35)"/>
+    <rect x="-16" y="10" width="32" height="14" rx="7" fill="#25755f"/>
+  </g>
+  <path d="M140 416h130v34q0 10-10 10H150q-10 0-10-10z" fill="#1f8f78"/>
+</svg></div>
+<div class="privacy"><b id="privacyTitle">Your health information is protected.</b><span id="privacyText">Your information is collected and shared only with your consent.</span></div>
+</section>
+<section class="right"><div class="formbox">
+<div class="tools"><select id="language" class="lang"><option value="en">🌐 English</option><option value="hi">हिंदी</option></select><button id="voice" class="voice">🔊 <span id="voiceText">Voice Assistant</span></button></div>
+<div id="formArea"></div></div></section>
+</div></div>
+<div id="registrationSuccessModal" class="modal"><div class="modal-card" style="text-align:center"><div style="font-size:48px;color:#119b8f;margin-bottom:8px">✓</div><h3 id="registrationSuccessTitle">Registration Successful</h3><p id="registrationSuccessText">Your registration has been completed successfully. Opening your dashboard...</p></div></div><div id="consentModal" class="modal"><div class="modal-card" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div id="consentContent"><h3>Consent & Information Sharing</h3><p>Your registration is complete. Please review and confirm how your information may be used and shared.</p><div style="background:#f5fbf9;border:1px solid #d8ebe7;border-radius:13px;padding:12px 14px;margin:14px 0"><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to MediKiosk collecting my health information for clinical history-taking.</span></label><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to AI-assisted processing of my responses for history-taking and clinical summarisation.</span></label><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to voice processing when I use voice assistance.</span></label><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to uploaded medical documents being processed for OCR.</span></label><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to relevant information being shared with the hospital/HIS for my care.</span></label><label style="display:flex;gap:9px;padding:7px 0;font-size:12px"><input class="consentCheck" type="checkbox"><span>I consent to applicable ABHA/ABDM information sharing or integration.</span></label></div><div id="consentError" class="message"></div><button id="agreeConsent" class="ok" type="button">I Agree & Continue</button><button id="reviewConsent" type="button" style="margin-left:8px">Review Later</button></div><div id="consentSuccess" style="display:none;text-align:center"><div style="font-size:42px;color:#119b8f">✓</div><h3>Consent Recorded</h3><p>Your registration and consent have been successfully recorded.</p><button id="consentDone" class="ok" type="button">Continue to Login</button></div></div></div><div id="modal" class="modal"><div class="modal-card"><h3 id="modalTitle">ABHA Authentication</h3><p id="modalText">ABHA authentication will be connected when the ABDM integration is configured. This version is a frontend demo.</p><button id="close">Close</button> <button class="ok" id="continue">Continue</button></div></div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:8000/api";
+
+async function api(path, options = {}) {
+    const {
+        method = "GET",
+        body,
+        isForm = false
+    } = options;
+
+    const headers = {};
+
+    const token = localStorage.getItem("mk_token");
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    if (!isForm && body !== undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(`${API_BASE}${path}`, {
+        method,
+        headers,
+        body: isForm
+            ? body
+            : body !== undefined
+                ? JSON.stringify(body)
+                : undefined
+    });
+
+    if (!response.ok) {
+        let message = `API request failed: ${response.status}`;
+
+        try {
+            const data = await response.json();
+
+            if (data.detail) {
+                message =
+                    typeof data.detail === "string"
+                        ? data.detail
+                        : JSON.stringify(data.detail);
+            }
+        } catch (_) {}
+
+        throw new Error(message);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    return response.json();
+}
+
+function getToken() {
+    return localStorage.getItem("mk_token");
+}
+
+function setToken(token) {
+    localStorage.setItem("mk_token", token);
+}
+
+function clearToken() {
+    localStorage.removeItem("mk_token");
+    localStorage.removeItem("mk_session_id");
+    localStorage.removeItem("mk_user");
+}
+
+const $=s=>document.querySelector(s);let L=localStorage.getItem("mk_lang")||"en",screen="login",mode="phone",done=false,captcha="";
+const T={en:{hero:"Complete your medical history before your consultation and help your doctor provide faster, more informed care.",ai:"AI-Assisted",ais:"Intelligent clinical history taking",multi:"Multilingual",secure:"Secure & Private",secures:"Your health information stays protected",abha:"ABHA Integrated",privacyTitle:"Your health information is protected.",privacyText:"Your information is collected and shared only with your consent.",voice:"Voice Assistant",welcome:"Welcome to MediKiosk",loginSub:"Sign in to continue your healthcare journey.",phone:"Phone Number / Email",abhaId:"ABHA ID",phonePh:"Enter your phone number or email",abhaPh:"Enter your 14-digit ABHA ID",password:"Password",passwordPh:"Enter your password",remember:"Remember me",forgot:"Forgot Password?",signIn:"Sign In",signing:"Signing in…",or:"OR",abhaBtn:"Continue with ABHA",abhaHelp:"Secure access using your ABHA identity",newp:"New Patient?",register:"Register Here",create:"Create Your Account",createSub:"Please provide your details to register with MediKiosk.",back:"← Back",full:"Full Name",fullPh:"Enter your full name",dob:"Date of Birth",gender:"Gender",selectGender:"Select gender",male:"Male",female:"Female",other:"Other",prefer:"Prefer not to say",blood:"Blood Group",selectBlood:"Select blood group",height:"Height (cm)",heightPh:"Enter height in cm",weight:"Weight (kg)",weightPh:"Enter weight in kg",contact:"Phone Number / Email",contactPh:"Enter phone number or email",abhaReg:"Enter your ABHA ID",confirm:"Confirm Password",confirmPh:"Confirm your password",capture:"CAPTCHA Verification",capturePh:"Enter the code shown above",refresh:"Refresh CAPTCHA",photoNote:"No photo required — CAPTCHA verification is used instead.",submit:"Submit",creating:"Creating your account…",already:"Already have an account?",loginHere:"Log in here",rule8:"8+ characters",rulen:"1 number",rules:"1 special character",success:"Registration Successful",successText:"Your MediKiosk account has been created successfully.",continueDashboard:"Continue to Dashboard",required:"Please complete all required fields.",validContact:"Please enter a valid phone number or email address.",validAbha:"Please enter a valid 14-digit ABHA ID.",weak:"Password must be at least 8 characters with a number and special character.",mismatch:"Passwords do not match.",loginSuccess:"Login successful — demo authentication only.",forgotMsg:"Password recovery can be connected to OTP verification.",invalidCaptcha:"Please enter the correct CAPTCHA code."},hi:{hero:"परामर्श से पहले अपनी पूरी मेडिकल हिस्ट्री दर्ज करें ताकि डॉक्टर तेज़ और बेहतर जानकारी के साथ देखभाल कर सकें।",ai:"AI-सहायित",ais:"बुद्धिमान क्लिनिकल हिस्ट्री रिकॉर्डिंग",multi:"बहुभाषी",secure:"सुरक्षित और निजी",secures:"आपकी स्वास्थ्य जानकारी सुरक्षित रहती है",abha:"ABHA एकीकृत",privacyTitle:"आपकी स्वास्थ्य जानकारी सुरक्षित है।",privacyText:"आपकी जानकारी केवल आपकी सहमति से एकत्र और साझा की जाती है।",voice:"वॉइस असिस्टेंट",welcome:"MediKiosk में आपका स्वागत है",loginSub:"अपनी स्वास्थ्य यात्रा जारी रखने के लिए साइन इन करें।",phone:"फ़ोन नंबर / ईमेल",abhaId:"ABHA ID",phonePh:"फ़ोन नंबर या ईमेल दर्ज करें",abhaPh:"अपना 14 अंकों का ABHA ID दर्ज करें",password:"पासवर्ड",passwordPh:"अपना पासवर्ड दर्ज करें",remember:"मुझे याद रखें",forgot:"पासवर्ड भूल गए?",signIn:"साइन इन",signing:"साइन इन हो रहा है…",or:"या",abhaBtn:"ABHA के साथ जारी रखें",abhaHelp:"अपने ABHA से सुरक्षित पहुँच",newp:"नए मरीज?",register:"यहाँ रजिस्टर करें",create:"अपना खाता बनाएँ",createSub:"MediKiosk के साथ रजिस्टर करने के लिए अपनी जानकारी दें।",back:"← वापस",full:"पूरा नाम",fullPh:"अपना पूरा नाम दर्ज करें",dob:"जन्म तिथि",gender:"लिंग",selectGender:"लिंग चुनें",male:"पुरुष",female:"महिला",other:"अन्य",prefer:"बताना पसंद नहीं",blood:"ब्लड ग्रुप",selectBlood:"ब्लड ग्रुप चुनें",height:"कद (सेमी)",heightPh:"कद दर्ज करें",weight:"वज़न (किग्रा)",weightPh:"वज़न दर्ज करें",contact:"फ़ोन नंबर / ईमेल",contactPh:"फ़ोन नंबर या ईमेल दर्ज करें",abhaReg:"अपना ABHA ID दर्ज करें",confirm:"पासवर्ड की पुष्टि",confirmPh:"पासवर्ड फिर से दर्ज करें",capture:"CAPTCHA सत्यापन",capturePh:"ऊपर दिखाया कोड दर्ज करें",refresh:"CAPTCHA बदलें",photoNote:"फोटो की आवश्यकता नहीं — CAPTCHA सत्यापन का उपयोग किया गया है।",submit:"सबमिट करें",creating:"खाता बनाया जा रहा है…",already:"पहले से खाता है?",loginHere:"यहाँ लॉग इन करें",rule8:"8+ अक्षर",rulen:"1 नंबर",rules:"1 विशेष चिन्ह",success:"रजिस्ट्रेशन सफल",successText:"आपका MediKiosk खाता सफलतापूर्वक बनाया गया है।",continueDashboard:"डैशबोर्ड पर जाएँ",required:"कृपया सभी आवश्यक फ़ील्ड भरें।",validContact:"कृपया सही फ़ोन नंबर या ईमेल दर्ज करें।",validAbha:"कृपया 14 अंकों का सही ABHA ID दर्ज करें।",weak:"पासवर्ड में कम से कम 8 अक्षर, एक नंबर और एक विशेष चिन्ह होना चाहिए।",mismatch:"पासवर्ड मेल नहीं खाते।",loginSuccess:"लॉगिन सफल — यह केवल डेमो प्रमाणीकरण है।",forgotMsg:"पासवर्ड रिकवरी को OTP सत्यापन से जोड़ा जा सकता है।",invalidCaptcha:"कृपया सही CAPTCHA कोड दर्ज करें।"}};const t=k=>T[L][k]||k;function makeCaptcha(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";captcha="";for(let i=0;i<5;i++)captcha+=chars[Math.floor(Math.random()*chars.length)];}
+function stat(){["hero","ai","ais","multi","secure","secures","abha","privacyTitle","privacyText","voiceText"].forEach(id=>{let e=$("#"+id);if(e)e.textContent=t(id)})}
+function login(){return `<div class="heading"><h2>${t("welcome")}</h2><p>${t("loginSub")}</p></div><div class="tabs"><button class="tab ${mode==="phone"?"active":""}" id="pt">${t("phone")}</button><button class="tab ${mode==="abha"?"active":""}" id="at">${t("abhaId")}</button></div><form id="loginForm"><div class="field"><label>${mode==="abha"?t("abhaId"):t("phone")}</label><div class="wrap"><span class="icon">◉</span><input id="lid" maxlength="${mode==="abha"?14:120}" placeholder="${mode==="abha"?t("abhaPh"):t("phonePh")}"></div><div class="message" id="idm"></div></div><div class="field"><label>${t("password")}</label><div class="wrap"><span class="icon">▣</span><input id="lp" type="password" placeholder="${t("passwordPh")}"><button class="eye" id="leye" type="button">◉</button></div><div class="message" id="pm"></div></div><div class="row"><label class="remember"><input type="checkbox">${t("remember")}</label><a class="link" id="forgot">${t("forgot")}</a></div><button class="primary" id="signin">${t("signIn")}</button><div class="divider">${t("or")}</div><button class="secondary" id="abhaBtn" type="button">✚ &nbsp;${t("abhaBtn")}</button><div class="support">${t("abhaHelp")}</div><div class="bottom">${t("newp")} <a class="link" id="register">${t("register")}</a></div><div class="message" id="loginMsg"></div></form>`}
+function reg(){if(done)return `<div class="heading"><h2>${t("success")}</h2><p>${t("successText")}</p></div><div class="success"><strong>${t("success")}</strong><br>${t("successText")}</div><button class="primary" id="toLogin">${t("continueDashboard")}</button>`;makeCaptcha();return `<button class="back" id="back">${t("back")}</button><div class="heading"><h2>${t("create")}</h2><p>${t("createSub")}</p></div><form id="rf"><div class="register-grid"><div class="field full"><label>${t("full")}</label><div class="wrap"><span class="icon">◉</span><input id="full" placeholder="${t("fullPh")}"></div></div><div class="field"><label>Age *</label><div class="wrap"><span class="icon">◷</span><input id="regAge" type="number" min="0" max="120" placeholder="Enter your age"></div></div><div class="field"><label>${t("dob")}</label><div class="wrap"><input id="dob" type="date"></div></div><div class="field"><label>${t("gender")}</label><div class="wrap"><select id="gender"><option value="">${t("selectGender")}</option><option>${t("male")}</option><option>${t("female")}</option><option>${t("other")}</option><option>${t("prefer")}</option></select></div></div><div class="field"><label>${t("blood")}</label><div class="wrap"><select id="blood"><option value="">${t("selectBlood")}</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div><div class="field"><label>${t("height")}</label><div class="wrap"><input id="height" placeholder="${t("heightPh")}"></div></div><div class="field"><label>${t("weight")}</label><div class="wrap"><input id="weight" placeholder="${t("weightPh")}"></div></div><div class="field full"><label>${t("contact")}</label><div class="wrap"><span class="icon">◉</span><input id="contact" placeholder="${t("contactPh")}"></div></div><div class="field full"><label>${t("abhaId")}</label><div class="wrap"><span class="icon">✚</span><input id="rabha" maxlength="14" placeholder="${t("abhaReg")}"></div></div><div class="field"><label>${t("password")}</label><div class="wrap"><span class="icon">▣</span><input id="rp" type="password" placeholder="${t("passwordPh")}"><button class="eye" id="e1" type="button">◉</button></div></div><div class="field"><label>${t("confirm")}</label><div class="wrap"><span class="icon">▣</span><input id="rc" type="password" placeholder="${t("confirmPh")}"><button class="eye" id="e2" type="button">◉</button></div></div><div class="full reqs"><span class="req" id="r8">${t("rule8")}</span><span class="req" id="rn">${t("rulen")}</span><span class="req" id="rs">${t("rules")}</span></div>
+<div class="field full">
+  <div style="margin-top:3px;border:1px solid #cfe8e2;background:#f4fbf9;border-radius:15px;padding:14px">
+    <div style="font-size:15px;font-weight:850;margin-bottom:4px">Consent & Information Sharing</div>
+    <div style="font-size:11px;color:#6d7e81;line-height:1.5;margin-bottom:8px">
+      Please review and confirm before submitting your registration. Your information will be used for providing healthcare assistance and related services.
+    </div>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;padding:6px 0">
+      <input class="signupConsent" type="checkbox"> <span>I consent to MediKiosk collecting my health information for clinical history-taking.</span>
+    </label>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;padding:6px 0">
+      <input class="signupConsent" type="checkbox"> <span>I consent to AI-assisted processing of my responses for history-taking and clinical summarisation.</span>
+    </label>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;padding:6px 0">
+      <input class="signupConsent" type="checkbox"> <span>I consent to voice processing when I use the voice-assistance feature.</span>
+    </label>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;padding:6px 0">
+      <input class="signupConsent" type="checkbox"> <span>I consent to uploaded medical documents being processed for OCR and information extraction.</span>
+    </label>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;padding:6px 0">
+      <input class="signupConsent" type="checkbox"> <span>I consent to relevant information being shared with the hospital/HIS for my care and applicable ABHA/ABDM integration.</span>
+    </label>
+    <div id="consentInlineError" class="message"></div>
+  </div>
+</div>
+<div class="field full"><label>${t("capture")}</label>
+<div class="captcha"><div class="captcha-code" id="captchaCode">${captcha}</div><button class="refresh" id="refreshCaptcha" type="button" title="${t("refresh")}">↻</button></div>
+<div class="captcha-input"><div class="wrap"><span class="icon">⌕</span><input id="captchaInput" autocomplete="off" placeholder="${t("capturePh")}"></div></div>
+<div class="photo-replaced-note">✓ ${t("photoNote")}</div></div></div><div class="message" id="rm"></div><button class="primary" id="submit">${t("submit")}</button><div class="bottom">${t("already")} <a class="link" id="login">${t("loginHere")}</a></div></form>`}
+
+async function handleBackendLogin() {
+    const id = $("#lid").value.trim();
+    const pw = $("#lp").value;
+    const msg = $("#loginMsg");
+
+    $("#idm").textContent = "";
+    $("#pm").textContent = "";
+    msg.textContent = "";
+
+    let ok = true;
+
+    if (!id) {
+        $("#idm").textContent = t("required");
+        ok = false;
+    } else if (
+        mode === "abha" &&
+        !/^\d{14}$/.test(id)
+    ) {
+        $("#idm").textContent = t("validAbha");
+        ok = false;
+    }
+
+    if (!pw) {
+        $("#pm").textContent = t("required");
+        ok = false;
+    }
+
+    if (!ok) {
+        return;
+    }
+
+    const button = $("#signin");
+    button.textContent = t("signing");
+    button.disabled = true;
+
+    try {
+        const response = await api("/auth/login", {
+            method: "POST",
+            body: {
+                identifier: id,
+                password: pw
+            }
+        });
+
+        if (!response.access_token) {
+            throw new Error("Login succeeded but no access token was returned.");
+        }
+
+        setToken(response.access_token);
+
+        localStorage.setItem(
+            "mk_user",
+            JSON.stringify(response.user || {})
+        );
+
+        localStorage.setItem(
+            "mk_login_identifier",
+            id
+        );
+
+        msg.style.color = "#247764";
+        msg.textContent = "Login successful. Opening your dashboard...";
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        msg.style.color = "#ad4444";
+        msg.textContent =
+            error.message || "Unable to sign in. Please try again.";
+
+        button.textContent = t("signIn");
+        button.disabled = false;
+    }
+}
+
+
+async function handleBackendRegistration() {
+    const ids = [
+        "#full",
+        "#regAge",
+        "#dob",
+        "#gender",
+        "#blood",
+        "#height",
+        "#weight",
+        "#contact",
+        "#rabha",
+        "#rp",
+        "#rc",
+        "#captchaInput"
+    ];
+
+    const consentOk = [
+        ...document.querySelectorAll(".signupConsent")
+    ].every(x => x.checked);
+
+    const m = $("#rm");
+    m.textContent = "";
+
+    const ok = ids.every(x => $(x).value.trim());
+
+    if (!ok) {
+        m.textContent = t("required");
+        return;
+    }
+
+    if (!consentOk) {
+        m.textContent =
+            "Please accept all required consent items before submitting.";
+        return;
+    }
+
+    const age = Number($("#regAge").value);
+    const contact = $("#contact").value.trim();
+    const password = $("#rp").value;
+
+    if (
+        !(
+            /^\+?[0-9 ()-]{10,}$/.test(contact) ||
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
+        )
+    ) {
+        m.textContent = t("validContact");
+        return;
+    }
+
+    if (!/^\d{14}$/.test($("#rabha").value.trim())) {
+        m.textContent = t("validAbha");
+        return;
+    }
+
+    if (
+        password.length < 8 ||
+        !/\d/.test(password) ||
+        !/[^A-Za-z0-9]/.test(password)
+    ) {
+        m.textContent = t("weak");
+        return;
+    }
+
+    if (password !== $("#rc").value) {
+        m.textContent = t("mismatch");
+        return;
+    }
+
+    if (
+        $("#captchaInput").value.trim().toUpperCase() !== captcha
+    ) {
+        m.textContent = t("invalidCaptcha");
+        return;
+    }
+
+    const submitButton = $("#submit");
+
+    submitButton.textContent = t("creating");
+    submitButton.disabled = true;
+
+    /*
+     * IMPORTANT:
+     * The backend register endpoint does not have an "age" field.
+     * The existing UI remains unchanged, but age is calculated
+     * from the existing date of birth on the backend side.
+     *
+     * Gender values are converted to backend-compatible values.
+     */
+
+    let backendGender = $("#gender").value;
+
+    if (backendGender === t("male")) {
+        backendGender = "male";
+    } else if (backendGender === t("female")) {
+        backendGender = "female";
+    } else if (backendGender === t("other")) {
+        backendGender = "other";
+    } else {
+        backendGender = $("#gender").value;
+    }
+
+    const registrationBody = {
+        name: $("#full").value.trim(),
+        date_of_birth: $("#dob").value,
+        gender: backendGender,
+        blood_group: $("#blood").value,
+        height_cm: Number($("#height").value),
+        weight_kg: Number($("#weight").value),
+        phone: contact.includes("@") ? null : contact,
+        email: contact.includes("@") ? contact : null,
+        abha_id: $("#rabha").value.trim(),
+        password: password
+    };
+
+    try {
+        const response = await api("/auth/register", {
+            method: "POST",
+            body: registrationBody
+        });
+
+        /*
+         * Preserve the existing success UI.
+         * We do not alter the visual design.
+         */
+
+        if (response.access_token) {
+            setToken(response.access_token);
+
+            localStorage.setItem(
+                "mk_user",
+                JSON.stringify(response.user || {})
+            );
+
+            localStorage.setItem(
+                "mk_registration",
+                JSON.stringify({
+                    name: $("#full").value.trim(),
+                    age: age,
+                    dob: $("#dob").value,
+                    gender: $("#gender").value,
+                    blood: $("#blood").value,
+                    height: $("#height").value,
+                    weight: $("#weight").value,
+                    contact: contact,
+                    abha: $("#rabha").value.trim()
+                })
+            );
+
+            const successModal = $("#registrationSuccessModal");
+
+            if (successModal) {
+                successModal.classList.add("show");
+            }
+
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1400);
+
+            return;
+        }
+
+        /*
+         * If registration does not return a token,
+         * log in automatically using the supplied contact.
+         */
+
+        const identifier = contact;
+
+        const loginResponse = await api("/auth/login", {
+            method: "POST",
+            body: {
+                identifier: identifier,
+                password: password
+            }
+        });
+
+        if (!loginResponse.access_token) {
+            throw new Error(
+                "Registration succeeded, but automatic login failed."
+            );
+        }
+
+        setToken(loginResponse.access_token);
+
+        localStorage.setItem(
+            "mk_user",
+            JSON.stringify(loginResponse.user || {})
+        );
+
+        localStorage.setItem(
+            "mk_registration",
+            JSON.stringify({
+                name: $("#full").value.trim(),
+                age: age,
+                dob: $("#dob").value,
+                gender: $("#gender").value,
+                blood: $("#blood").value,
+                height: $("#height").value,
+                weight: $("#weight").value,
+                contact: contact,
+                abha: $("#rabha").value.trim()
+            })
+        );
+
+        const successModal = $("#registrationSuccessModal");
+
+        if (successModal) {
+            successModal.classList.add("show");
+        }
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 1400);
+
+    } catch (error) {
+        console.error("Registration error:", error);
+
+        m.textContent =
+            error.message ||
+            "Registration failed. Please try again.";
+
+        submitButton.textContent = t("submit");
+        submitButton.disabled = false;
+    }
+}
+
+
+function bind() {
+
+    if (screen === "login") {
+
+        $("#pt").onclick = () => {
+            mode = "phone";
+            render();
+        };
+
+        $("#at").onclick = () => {
+            mode = "abha";
+            render();
+        };
+
+        $("#register").onclick = () => {
+            screen = "register";
+            render();
+        };
+
+        $("#leye").onclick = () => {
+            const x = $("#lp");
+            x.type =
+                x.type === "password"
+                    ? "text"
+                    : "password";
+        };
+
+        $("#forgot").onclick = () => {
+            $("#loginMsg").textContent = t("forgotMsg");
+        };
+
+        $("#abhaBtn").onclick = () => {
+            $("#modal").classList.add("show");
+        };
+
+        $("#loginForm").onsubmit = async e => {
+            e.preventDefault();
+            await handleBackendLogin();
+        };
+
+    } else if (done) {
+
+        $("#toLogin").onclick = () => {
+            window.location.href = "dashboard.html";
+        };
+
+    } else {
+
+        $("#back").onclick = () => {
+            screen = "login";
+            render();
+        };
+
+        $("#login").onclick = () => {
+            screen = "login";
+            render();
+        };
+
+        $("#e1").onclick = () => {
+            const x = $("#rp");
+
+            x.type =
+                x.type === "password"
+                    ? "text"
+                    : "password";
+        };
+
+        $("#e2").onclick = () => {
+            const x = $("#rc");
+
+            x.type =
+                x.type === "password"
+                    ? "text"
+                    : "password";
+        };
+
+        $("#rp").oninput = () => {
+            const v = $("#rp").value;
+
+            $("#r8").classList.toggle(
+                "ok",
+                v.length >= 8
+            );
+
+            $("#rn").classList.toggle(
+                "ok",
+                /\d/.test(v)
+            );
+
+            $("#rs").classList.toggle(
+                "ok",
+                /[^A-Za-z0-9]/.test(v)
+            );
+        };
+
+        $("#refreshCaptcha").onclick = () => {
+            makeCaptcha();
+
+            const captchaCode = $("#captchaCode");
+
+            if (captchaCode) {
+                captchaCode.textContent = captcha;
+            }
+        };
+
+        $("#rf").onsubmit = async e => {
+            e.preventDefault();
+            await handleBackendRegistration();
+        };
+    }
+}
+
+function render(){stat();$("#formArea").innerHTML=screen==="login"?login():reg();bind()}$("#language").value=L;$("#language").onchange=e=>{L=e.target.value;localStorage.setItem("mk_lang",L);render()};$("#voice").onclick=()=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(L==="hi"?"मेडीकियोस्क में आपका स्वागत है। कृपया जारी रखने के लिए अपनी जानकारी दर्ज करें।":"Welcome to MediKiosk. Please enter your details to continue.");u.lang=L==="hi"?"hi-IN":"en-IN";u.rate=.84;u.pitch=1.15;$("#voice").classList.add("active");u.onend=()=>$("#voice").classList.remove("active");speechSynthesis.speak(u)};$("#close").onclick=()=>$("#modal").classList.remove("show");$("#continue").onclick=()=>$("#modal").classList.remove("show");$("#reviewConsent").onclick=()=>$("#consentModal").classList.remove("show");$("#agreeConsent").onclick=()=>{let a=[...document.querySelectorAll("#consentModal .consentCheck")];if(!a.every(x=>x.checked)){$("#consentError").textContent="Please accept all consent items to continue.";return}$("#consentError").textContent="";$("#consentContent").style.display="none";$("#consentSuccess").style.display="block"};$("#consentDone").onclick=()=>{$("#consentModal").classList.remove("show");$("#consentContent").style.display="block";$("#consentSuccess").style.display="none";done=true;screen="register";render()};render();
+</script>
+</body></html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MediKiosk AI-powered patient clinical intake dashboard" />
+  <title>MediKiosk | Patient Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <span>+</span>
+      </div>
+      <div>
+        <div class="brand-name">MediKiosk</div>
+        <div class="brand-tag" data-i18n="brandTag">AI-Powered Clinical Intake</div>
+      </div>
+    </div>
+
+    <nav class="navigation" aria-label="Main navigation">
+      <button class="nav-item active" data-route="dashboard">
+        <span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span>
+      </button>
+
+      <div class="nav-title" data-i18n="patientJourney">PATIENT JOURNEY</div>
+
+      <button class="nav-item" data-route="intake">
+        <span class="nav-icon">◉</span>
+        <span><span data-i18n="startIntake">Start New Intake</span><small data-i18n="talkAI">Talk with AI Assistant</small></span>
+      </button>
+
+      <button class="nav-item" data-route="appointments">
+        <span class="nav-icon">▣</span>
+        <span><span data-i18n="appointments">My Appointments</span><small data-i18n="upcomingHistory">Upcoming & History</small></span>
+      </button>
+
+      <button class="nav-item" data-route="records">
+        <span class="nav-icon">▤</span>
+        <span><span data-i18n="records">My Records</span><small data-i18n="historyDocuments">History & Documents</small></span>
+      </button>
+
+      <button class="nav-item" data-route="summary">
+        <span class="nav-icon">♡</span>
+        <span><span data-i18n="healthSummary">Health Summary</span><small data-i18n="clinicalSummary">Clinical History Summary</small></span>
+      </button>
+
+      <div class="nav-title" data-i18n="helpSupport">HELP & SUPPORT</div>
+
+      <button class="nav-item" data-route="help">
+        <span class="nav-icon">?</span>
+        <span><span data-i18n="help">Help & Support</span><small data-i18n="getAssistance">Get Assistance</small></span>
+      </button>
+
+      <button class="nav-item" data-route="tips">
+        <span class="nav-icon">✦</span>
+        <span><span data-i18n="tips">Health Tips</span><small data-i18n="wellness">Wellness & Guidance</small></span>
+      </button>
+
+      <button class="nav-item" data-route="settings">
+        <span class="nav-icon">⚙</span>
+        <span><span data-i18n="settings">Settings</span><small data-i18n="languagePrivacy">Language, Privacy & More</small></span>
+      </button>
+    </nav>
+
+    <div class="secure"><span>✓</span><span data-i18n="secure">Your data is safe and secure</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu" data-i18n-aria="openMenu">☰</button>
+      <div class="patient">
+        <div class="patient-avatar" id="patientAvatar">RG</div>
+        <div>
+          <div class="welcome" data-i18n="welcome">Welcome back,</div>
+          <h1 id="patientName">Ramesh Gupta</h1>
+          <div class="abha"><span data-i18n="abhaIdLabel">ABHA ID</span>: 91-1234-5678-9012 <span>✓</span></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="language-button" id="languageButton">◉ <span id="languageLabel">English</span>⌄</button>
+        <button class="profile-circle" id="profileButton" title="Profile" data-i18n-title="profile">RG</button>
+      </div>
+    </header>
+
+    <div class="page" id="page"></div>
+
+    <footer>
+      <span data-i18n="aiPowered">AI-powered</span> • <span data-i18n="secureShort">Secure</span> • <span data-i18n="private">Private</span> • <span data-i18n="connectedABDM">Connected to ABDM</span>
+      <span class="copyright">© 2026 MediKiosk. <span data-i18n="allRights">All rights reserved.</span></span>
+    </footer>
+  </main>
+</div>
+
+<!-- Voice / Intake Modal -->
+<div class="modal hidden" id="intakeModal" role="dialog" aria-modal="true">
+  <div class="modal-card intake-modal">
+    <button class="modal-close" data-close="intakeModal">×</button>
+    <div class="modal-icon">◉</div>
+    <h2 data-i18n="aiIntakeTitle">AI Clinical Intake</h2>
+    <p data-i18n="aiIntakeText">Tell me about your health concern in your own words. You can speak in English or Hindi.</p>
+    <div class="voice-state" id="voiceState">● <span data-i18n="readyListening">Ready to listen</span></div>
+    <textarea id="speechText" data-placeholder-en="Your spoken response will appear here..." data-placeholder-hi="आपका बोला हुआ उत्तर यहाँ दिखाई देगा..." placeholder="Your spoken response will appear here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn primary" id="startVoice">🎙 <span data-i18n="startVoice">Start Voice</span></button>
+      <button class="btn secondary" id="stopVoice">■ <span data-i18n="stop">Stop</span></button>
+    </div>
+    <div class="quick-answers">
+      <button class="chip" data-answer-en="I have chest pain." data-answer-hi="मुझे सीने में दर्द है।" data-i18n="chestPain">Chest pain</button>
+      <button class="chip" data-answer-en="I have fever and weakness." data-answer-hi="मुझे बुखार और कमजोरी है।" data-i18n="fever">Fever</button>
+      <button class="chip" data-answer-en="I have a headache." data-answer-hi="मेरे सिर में दर्द है।" data-i18n="headache">Headache</button>
+    </div>
+    <button class="btn primary full" id="saveIntake"><span data-i18n="saveContinue">Save & Continue →</span></button>
+  </div>
+</div>
+
+<!-- Appointment Booking Modal -->
+<div class="modal hidden" id="appointmentModal" role="dialog" aria-modal="true" aria-labelledby="appointmentModalTitle">
+  <div class="modal-card appointment-modal-card">
+    <button class="modal-close" data-close="appointmentModal" aria-label="Close">×</button>
+    <div class="modal-icon">▦</div>
+    <h2 id="appointmentModalTitle" data-i18n="bookNew">Book New Appointment</h2>
+    <p data-i18n="bookingIntro">Choose your consultation details. Your saved profile information is filled in automatically.</p>
+
+    <form id="appointmentForm">
+      <div class="booking-grid">
+        <label class="field"><span data-i18n="appointmentTypeLabel">Appointment Type</span>
+          <select id="appointmentType" required>
+            <option value="" data-i18n="selectOption">Select</option>
+            <option value="new" data-i18n="newConsultation">New Consultation</option>
+            <option value="followup" data-i18n="followUp">Follow-up Consultation</option>
+            <option value="specialist" data-i18n="specialistConsultation">Specialist Consultation</option>
+            <option value="diagnostic" data-i18n="diagnosticAppointment">Diagnostic / Test</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="specialtyLabel">Department / Specialty</span>
+          <select id="appointmentSpecialty" required>
+            <option value="" data-i18n="selectOption">Select</option>
+            <option value="general" data-i18n="generalMedicine">General Medicine</option>
+            <option value="cardiology" data-i18n="cardiology">Cardiology</option>
+            <option value="dermatology" data-i18n="dermatology">Dermatology</option>
+            <option value="pediatrics" data-i18n="pediatrics">Pediatrics</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="doctorLabel">Doctor</span>
+          <select id="appointmentDoctor" required>
+            <option value="" data-i18n="selectOption">Select</option>
+            <option value="anjali" data-i18n="doctorName">Dr. Anjali Sharma</option>
+            <option value="seema" data-i18n="doctorSeema">Dr. Seema Verma</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="modeLabel">Consultation Mode</span>
+          <select id="appointmentMode" required>
+            <option value="" data-i18n="selectOption">Select</option>
+            <option value="inperson" data-i18n="inPerson">In-person</option>
+            <option value="video" data-i18n="videoConsultation">Video Consultation</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="dateLabel">Date</span><input id="appointmentDateInput" type="date" required /></label>
+        <label class="field"><span data-i18n="timeLabel">Available Time</span>
+          <select id="appointmentTimeInput" required>
+            <option value="" data-i18n="selectOption">Select</option>
+            <option value="10:30 AM">10:30 AM</option>
+            <option value="11:15 AM">11:15 AM</option>
+            <option value="04:30 PM">04:30 PM</option>
+            <option value="05:15 PM">05:15 PM</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="booking-profile"><strong data-i18n="patientDetails">Patient Details</strong>
+        <div class="booking-profile-grid">
+          <span><b data-i18n="nameLabel">Name</b><strong data-i18n="patientName">Ramesh Gupta</strong></span>
+          <span><b data-i18n="ageLabel2">Age</b><strong data-i18n="patientAge">32 years</strong></span>
+          <span><b data-i18n="genderLabel2">Gender</b><strong data-i18n="male">Male</strong></span>
+          <span><b data-i18n="contactLabel">Phone / Email</b><strong>+91 98765 43210</strong></span>
+          <span class="wide"><b data-i18n="abhaProfileLabel">ABHA ID</b><strong>91-1234-5678-9012</strong></span>
+        </div>
+      </div>
+
+      <label class="field"><span data-i18n="reasonLabel">Reason for Appointment</span>
+        <textarea id="appointmentReason" required data-placeholder-en="Briefly describe your health concern..." data-placeholder-hi="अपनी स्वास्थ्य समस्या संक्षेप में बताएं..." placeholder="Briefly describe your health concern..."></textarea>
+      </label>
+      <div class="booking-grid">
+        <label class="field"><span data-i18n="urgencyLabel">Urgency</span>
+          <select id="appointmentUrgency" required>
+            <option value="routine" data-i18n="routine">Routine</option>
+            <option value="soon" data-i18n="soon">Soon</option>
+            <option value="urgent" data-i18n="urgent">Urgent</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="supportingDocsLabel">Supporting Documents (Optional)</span>
+          <input id="appointmentDocs" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" />
+        </label>
+      </div>
+      <div class="booking-note" data-i18n="bookingNote">Your profile details will be shared with the selected care team for this appointment.</div>
+      <button class="btn primary full" type="submit"><span data-i18n="confirmAppointment">Confirm Appointment</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal hidden" id="uploadModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" data-close="uploadModal">×</button>
+    <div class="modal-icon">▤</div>
+    <h2 data-i18n="uploadTitle">Upload Medical Documents</h2>
+    <p data-i18n="uploadText">Upload prescriptions, lab reports or discharge summaries. The files will appear in your records.</p>
+    <label class="dropzone" for="fileInput">
+      <span class="upload-big">↑</span>
+      <strong data-i18n="chooseFiles">Choose documents</strong>
+      <small data-i18n="supported">PDF, JPG, PNG and WEBP supported</small>
+      <input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" />
+    </label>
+    <div id="selectedFiles" class="selected-files"></div>
+    <button class="btn primary full" id="addFiles"><span data-i18n="addRecords">Add to Records</span></button>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="modal-card profile-modal-card">
+    <button class="modal-close" data-close="profileModal" aria-label="Close">×</button>
+    <div class="profile-modal-head">
+      <div class="profile-modal-avatar" id="profileModalAvatar">RG</div>
+      <div>
+        <h2 id="profileModalTitle" data-i18n="profileDetails">Profile Details</h2>
+        <p data-i18n="profile">Profile</p>
+      </div>
+    </div>
+    <div class="profile-details">
+      <div class="profile-detail"><span data-i18n="nameLabel">Name</span><strong id="profileName">Ramesh Gupta</strong></div>
+      <div class="profile-detail"><span data-i18n="ageLabel2">Age</span><strong id="profileAge">32 years</strong></div>
+      <div class="profile-detail"><span data-i18n="genderLabel2">Gender</span><strong id="profileGender">Male</strong></div>
+      <div class="profile-detail"><span data-i18n="heightLabel">Height</span><strong id="profileHeight">170 cm</strong></div>
+      <div class="profile-detail"><span data-i18n="weightLabel">Weight</span><strong id="profileWeight">68 kg</strong></div>
+      <div class="profile-detail"><span data-i18n="bloodGroupLabel">Blood Group</span><strong id="profileBlood">O+</strong></div>
+      <div class="profile-detail profile-detail-wide"><span data-i18n="contactLabel">Phone / Email</span><strong id="profileContact">+91 98765 43210<br>ramesh.gupta@example.com</strong></div>
+      <div class="profile-detail profile-detail-wide"><span data-i18n="abhaProfileLabel">ABHA ID</span><strong id="profileAbha">91-1234-5678-9012</strong></div>
+    </div>
+    <button class="btn logout-btn full" id="logoutButton">↪ &nbsp; <span data-i18n="logout">Logout</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
