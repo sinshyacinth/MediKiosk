@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic[email]
+sqlalchemy>=2,<3
+psycopg2-binary
+alembic
+python-dotenv
+python-jose[cryptography]
+bcrypt
+pytesseract
+pillow
+pdf2image
+pypdf
+google-genai>=2.22.0,<3
+httpx
+pytest

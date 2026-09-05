@@ -1,0 +1,1 @@
+class MediKioskError(Exception): pass
